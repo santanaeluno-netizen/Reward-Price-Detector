@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"golang.org/x/image/draw"
 	"image"
 	"image/png"
@@ -14,6 +15,9 @@ func TestPreview(t *testing.T) {
 		t.Skip("developer snapshots")
 	}
 	p := publicPrices()
+	if dir := os.Getenv("RITUAL_MARKET_DIR"); dir != "" {
+		p = network(dir).load(context.Background(), defaultLeague)
+	}
 	save := func(f string, im image.Image) {
 		w, err := os.Create("../tmp/" + f + ".png")
 		if err != nil {

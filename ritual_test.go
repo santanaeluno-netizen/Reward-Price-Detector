@@ -209,6 +209,9 @@ func TestCacheAndRevalidation(t *testing.T) {
 		if r.URL.Query().Get("type") == "Ritual" {
 			data, _ = json.Marshal(testOmenMarket().Page)
 		}
+		if category := r.URL.Query().Get("type"); expCategory(category) {
+			data, _ = json.Marshal(testExpPage(category, "Control "+category, 1).Page)
+		}
 		s := response(200, string(data))
 		s.Header.Set("ETag", "ritual")
 		return s, nil

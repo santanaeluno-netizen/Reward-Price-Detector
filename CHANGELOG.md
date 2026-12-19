@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.2.0 · Reward Price Detector
+
+- Ritual y Expedición en una sola aplicación. Se mantienen las preferencias y los atajos de Ritual.
+- Ctrl + Alt + E lee la lista en inglés de Expedición con OCR local. Ctrl + Alt + 3 y 4 permiten definir su zona de lectura.
+- Precios de poe.ninja por liga, cantidad, nombre y nivel. Una gema sin coincidencia exacta queda sin precio.
+- Prueba de arranque y cierre del ejecutable extraído en Windows antes de publicar.
+
 ## 0.1.4 · Ritual Price Detector
 
 - Nueva identidad pública **by Exile Forge**, con **Santana** como desarrollador.

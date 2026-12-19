@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"net/http"
 	"net/url"
@@ -22,7 +23,13 @@ const freshness = 30 * time.Minute
 const maxAge = 2 * time.Hour
 const defaultLeague = "Conquerors of Wraeclast"
 
-var types = []string{"UniqueArmours", "UniqueWeapons", "UniqueAccessories", "UniqueJewels", "UniqueFlasks", "UniqueCharms", "UniqueSanctumRelics", "UniqueTablets", "Ritual"}
+// Load the most common rewards first. Only the selected league and fixed
+// category names are sent. Row names, quantities and captures stay local.
+var types = []string{
+	"Currency", "Expedition", "Verisium", "LineageSupportGems", "Runes", "Ritual",
+	"UniqueArmours", "UniqueWeapons", "UniqueAccessories", "UniqueJewels", "UniqueFlasks", "UniqueCharms", "UniqueSanctumRelics", "UniqueTablets",
+	"Fragments", "Abyss", "Essences", "SoulCores", "Idols", "Delirium", "Breach", "Forgemarks", "PrecursorTablets", "UncutGems",
+}
 
 // Numeric stash IDs and string exchange IDs occupy different namespaces.
 // Only exchange IDs may be used to associate an Omen with its quote.
@@ -58,6 +65,7 @@ type Page struct {
 	Lines []Line
 }
 type Quote struct {
+	Category                           string
 	Name, Base                         string
 	Ex, Div                            float64
 	Listings                           int
@@ -68,6 +76,7 @@ type Quote struct {
 type Prices struct {
 	League                 string
 	Found                  map[string]Quote
+	Rewards                map[string]Quote
 	Loaded, Cached, Failed int
 	Oldest                 time.Time
 	Stale                  bool
@@ -136,13 +145,24 @@ func (q Quote) price(compact bool) string {
 func (q Quote) valid(t time.Time) bool {
 	return q.Name != "" && (q.Ex > 0 || q.Div > 0) && !q.Checked.After(t.Add(time.Minute)) && t.Sub(q.Checked) < maxAge
 }
-func emptyPrices(id string) Prices { return Prices{League: id, Found: make(map[string]Quote)} }
+func emptyPrices(id string) Prices {
+	return Prices{League: id, Found: make(map[string]Quote), Rewards: make(map[string]Quote)}
+}
 func (p *Prices) add(c CachedPage) {
 	if c.League != p.League {
 		return
 	}
-	exchange := c.Category == "Ritual"
-	names := c.Page.omenNames()
+	rewards := expCategory(c.Category)
+	exchange := c.Category == "Ritual" || rewards
+	rewards = rewards || c.Category == "PrecursorTablets"
+	names := c.Page.exchangeNames(c.Category)
+	index := p.Found
+	if rewards {
+		if p.Rewards == nil {
+			p.Rewards = make(map[string]Quote)
+		}
+		index = p.Rewards
+	}
 	exotic := map[string]bool{}
 	groups := map[string][]Quote{}
 	for _, l := range c.Page.Lines {
@@ -157,7 +177,16 @@ func (p *Prices) add(c CachedPage) {
 			continue
 		}
 		key := normName(l.Name)
+		if rewards {
+			key = cleanReward(l.Name)
+		}
 		base := normName(l.BaseType)
+		if c.Category == "PrecursorTablets" {
+			if !strings.EqualFold(l.Variant, "Normal") || l.Corrupted {
+				continue
+			}
+			l.Variant = ""
+		}
 		if l.Corrupted || l.Variant != "" || strings.HasPrefix(base, "runemastered ") || strings.HasPrefix(base, "runeforged ") {
 			exotic[key] = true
 			continue
@@ -165,7 +194,7 @@ func (p *Prices) add(c CachedPage) {
 		if l.PrimaryValue <= 0 || (!exchange && l.ListingCount <= 0) || l.BaseType == "" || key == "" || math.IsInf(l.PrimaryValue, 0) || math.IsNaN(l.PrimaryValue) {
 			continue
 		}
-		q := Quote{Name: l.Name, Base: l.BaseType, Listings: l.ListingCount, Exchange: exchange, LowSupply: !exchange && l.ListingCount < 5, Checked: c.Checked}
+		q := Quote{Category: c.Category, Name: l.Name, Base: l.BaseType, Listings: l.ListingCount, Exchange: exchange, LowSupply: !exchange && l.ListingCount < 5, Checked: c.Checked}
 		switch strings.ToLower(c.Page.Core.Primary) {
 		case "divine":
 			q.Div = l.PrimaryValue
@@ -186,7 +215,15 @@ func (p *Prices) add(c CachedPage) {
 		if exchange && len(group) != 1 {
 			continue
 		}
-		if old, ok := p.Found[key]; ok {
+		if c.Category == "Ritual" && !isOmen(group[0].Name) {
+			p.Rewards[key] = group[0]
+			continue
+		}
+		if old, ok := index[key]; ok {
+			if rewards {
+				index[key] = Quote{}
+				continue
+			}
 			group = append(group, old)
 		}
 		q := group[0]
@@ -202,7 +239,7 @@ func (p *Prices) add(c CachedPage) {
 			q.HighEx = max(q.HighEx, other.Ex, other.HighEx)
 			q.HighDiv = max(q.HighDiv, other.Div, other.HighDiv)
 		}
-		p.Found[key] = q
+		index[key] = q
 	}
 	p.Loaded++
 	if p.Oldest.IsZero() || p.Oldest.After(c.Checked) {
@@ -218,7 +255,7 @@ func (n *Network) get(ctx context.Context, part, etag string) ([]byte, string, b
 		return nil, "", false, err
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "RitualPriceDetector/"+version+" (PoE2 unique item price overlay)")
+	req.Header.Set("User-Agent", "RewardPriceDetector/"+version+" (PoE2 Ritual and Expedition overlay)")
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}
@@ -309,13 +346,39 @@ func (n *Network) leagues(ctx context.Context) []string {
 
 // Exchange rows carry an ID, not the name or the count of offers.
 // Never use volume as a listing count or associate rows by position.
-func (p Page) omenNames() map[string]string {
+func expCategory(t string) bool {
+	switch t {
+	case "Currency", "Expedition", "UncutGems", "Runes", "Verisium", "LineageSupportGems", "Fragments", "Abyss", "Essences", "SoulCores", "Idols", "Delirium", "Breach", "Forgemarks":
+		return true
+	}
+	return false
+}
+func validExchangeName(category, name string) bool {
+	if category == "Ritual" {
+		return isOmen(name) || strings.HasSuffix(normName(name), "'s saga")
+	}
+	return !isOmen(name)
+}
+func (p Page) exchangeNames(category string) map[string]string {
 	m := map[string]string{}
 	for _, v := range p.Items {
 		if v.ID == "" {
 			continue
 		}
-		if _, seen := m[v.ID]; seen || v.Category != "Ritual" || !isOmen(v.Name) {
+		compatible := category == v.Category
+		switch category {
+		case "Runes":
+			compatible = compatible || v.Category == "Expedition"
+		case "Currency":
+			compatible = compatible || v.Category == "Vaal"
+		case "Idols":
+			compatible = compatible || v.Category == "Ritual" || v.Category == "Expedition"
+		case "Fragments":
+			compatible = compatible || v.Category == "Delirium" || v.Category == "Ritual"
+		case "SoulCores":
+			compatible = compatible || v.Category == "Vaal" || v.Category == "Ritual"
+		}
+		if _, seen := m[v.ID]; seen || !compatible || !validExchangeName(category, v.Name) {
 			m[v.ID] = ""
 			continue
 		}
@@ -327,8 +390,8 @@ func (p Page) usable(t string) bool {
 	if len(p.Lines) == 0 || (p.Core.Primary != "exalted" && p.Core.Primary != "divine") {
 		return false
 	}
-	if t == "Ritual" {
-		m := p.omenNames()
+	if t == "Ritual" || expCategory(t) {
+		m := p.exchangeNames(t)
 		for _, v := range p.Lines {
 			if m[string(v.ID)] != "" && v.PrimaryValue > 0 {
 				return true
@@ -345,15 +408,24 @@ func (p Page) usable(t string) bool {
 }
 func categoryURL(league, t string) string {
 	path := "stash/current/item/overview?league="
-	if t == "Ritual" {
+	if t == "Ritual" || expCategory(t) {
 		path = "exchange/current/overview?league="
 	}
 	return path + strings.ReplaceAll(url.QueryEscape(league), "+", "%20") + "&type=" + url.QueryEscape(t)
 }
 func (n *Network) load(ctx context.Context, id string) Prices {
+	return n.loadWithProgress(ctx, id, nil)
+}
+func (n *Network) loadWithProgress(ctx context.Context, id string, progress func(Prices)) Prices {
 	p := emptyPrices(id)
 	consecutive := 0
-	for _, t := range types {
+	for i, t := range types {
+		if progress != nil && (i == 6 || i == 14) && p.Loaded > 0 {
+			snapshot := p
+			snapshot.Rewards = maps.Clone(p.Rewards)
+			snapshot.Found = maps.Clone(p.Found)
+			progress(snapshot)
+		}
 		file := filepath.Join(n.Dir, fmt.Sprintf("%x.json", sha256.Sum256([]byte(id+"|"+t))))
 		var c CachedPage
 		ok := getFile(file, &c) && c.League == id && c.Category == t && !c.Checked.After(n.Now()) && c.Page.usable(t)

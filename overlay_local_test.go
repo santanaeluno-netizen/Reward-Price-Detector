@@ -38,7 +38,7 @@ func TestMarketOnLocalBoard(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 95*time.Second)
 	defer cancel()
 	prices := n.load(ctx, defaultLeague)
-	fmt.Printf("%s, categories %d/9, cached %d, oldest %s\n", prices.League, prices.Loaded, prices.Cached, prices.Oldest.Format(time.RFC3339))
+	fmt.Printf("%s, categories %d/%d, cached %d, oldest %s\n", prices.League, prices.Loaded, len(types), prices.Cached, prices.Oldest.Format(time.RFC3339))
 	if prices.Loaded != len(types) {
 		t.Fatal("incomplete market")
 	}

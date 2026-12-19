@@ -16,13 +16,17 @@ import (
 )
 
 const (
-	hotScan  = 101
-	hotHide  = 102
-	hotBegin = 103
-	hotEnd   = 104
+	hotScan     = 101
+	hotHide     = 102
+	hotBegin    = 103
+	hotEnd      = 104
+	hotExp      = 105
+	hotExpBegin = 106
+	hotExpEnd   = 107
 )
 
 type snapshot struct {
+	exp    *expeditionResult
 	game   uintptr
 	bounds image.Rectangle
 	grid   Grid
@@ -35,6 +39,14 @@ type pricesDone struct {
 	prices Prices
 }
 type desktop struct {
+	jobs                    chan expRequest
+	answers                 chan expReply
+	expID                   uint64
+	expCancel               context.CancelFunc
+	expBounds               image.Rectangle
+	expStart                time.Time
+	expCal                  bool
+	partial                 chan Prices
 	previous                boardContext
 	main, over, watch, game uintptr
 	k                       float64
@@ -99,7 +111,12 @@ func (a *desktop) showOverlay() {
 		a.closeOverlay()
 		return
 	}
-	panel := drawOverlay(v.bounds.Dx(), v.bounds.Dy(), v.grid, results(v.hits, a.prices, time.Now()), a.cfg, a.prices, v.note)
+	var panel *image.RGBA
+	if v.exp != nil {
+		panel = drawExpedition(v.bounds.Dx(), v.bounds.Dy(), *v.exp, a.cfg, a.prices, time.Now())
+	} else {
+		panel = drawOverlay(v.bounds.Dx(), v.bounds.Dy(), v.grid, results(v.hits, a.prices, time.Now()), a.cfg, a.prices, v.note)
+	}
 	if !paint(a.over, v.bounds.Min, panel) {
 		a.closeOverlay()
 		a.st.Message = "Windows impidió dibujar las etiquetas."
@@ -125,7 +142,12 @@ func (a *desktop) refresh() {
 	go func() {
 		defer cancel()
 		ids := a.net.leagues(ctx)
-		p := a.net.load(ctx, id)
+		p := a.net.loadWithProgress(ctx, id, func(p Prices) {
+			select {
+			case a.partial <- p:
+			case <-ctx.Done():
+			}
+		})
 		a.results <- pricesDone{ids, p}
 	}()
 }
@@ -137,6 +159,7 @@ func (a *desktop) received(v pricesDone) {
 		return
 	}
 	a.prices = v.prices
+	a.expStatus(time.Now())
 	a.st.Num = 0
 	for _, refs := range a.vision.bySize {
 		for _, r := range refs {
@@ -165,7 +188,7 @@ func (a *desktop) received(v pricesDone) {
 }
 func (a *desktop) hotkeys(enable bool) {
 	if a.registered {
-		for i := hotScan; i <= hotEnd; i++ {
+		for i := hotScan; i <= hotExpEnd; i++ {
 			user.NewProc("UnregisterHotKey").Call(a.main, uintptr(i))
 		}
 		a.registered = false
@@ -181,7 +204,10 @@ func (a *desktop) hotkeys(enable bool) {
 	a.registered = true
 	a.st.Paused = !bind(hotScan, keys[a.cfg.Hot])
 	hide, first, second := bind(hotHide, 'X'), bind(hotBegin, '1'), bind(hotEnd, '2')
-	if !hide || !first || !second {
+	ekeys := [...]uintptr{'E', 0x75, 0x76}
+	a.st.ExpPaused = !bind(hotExp, ekeys[a.cfg.ExpHot])
+	third, fourth := bind(hotExpBegin, '3'), bind(hotExpEnd, '4')
+	if !hide || !first || !second || !third || !fourth {
 		a.st.Message = "Otro programa usa un atajo secundario."
 		a.st.Warn = true
 		a.st.Last = "Cierra otros overlays y vuelve al juego."
@@ -190,6 +216,16 @@ func (a *desktop) hotkeys(enable bool) {
 }
 func (a *desktop) tick() {
 	select {
+	case value := <-a.answers:
+		a.receiveExp(value)
+	case p := <-a.partial:
+		if a.st.Busy && a.cfg.League == p.League && p.Loaded > a.prices.Loaded {
+			a.prices = p
+			a.redraw()
+			if !a.visible.until.IsZero() {
+				a.showOverlay()
+			}
+		}
 	case update := <-a.updates:
 		a.st.NewVersion = update
 		a.redraw()
@@ -201,7 +237,12 @@ func (a *desktop) tick() {
 	if !a.previous.at.IsZero() && time.Since(a.previous.at) >= colourTTL {
 		a.previous = boardContext{}
 	}
+	if a.expCancel != nil && (active != a.game || gameBounds(active) != a.expBounds || time.Since(a.expStart) > 18*time.Second) {
+		a.cancelExp()
+		a.closeOverlay()
+	}
 	if a.watch != active {
+		a.calWindow = 0
 		a.previous = boardContext{}
 		a.watch = active
 		a.game = 0
@@ -209,8 +250,8 @@ func (a *desktop) tick() {
 		if active != 0 && active != a.main && active != a.over && gameWindow(active) {
 			a.game = active
 			a.hotkeys(true)
-			if a.st.Paused {
-				a.notice(active, gameBounds(active), "Atajo ocupado. Pulsa Cambiar en Ritual Price Detector.")
+			if a.st.Paused || a.st.ExpPaused {
+				a.notice(active, gameBounds(active), "Atajo ocupado. Pulsa Cambiar en "+projectName+".")
 			}
 		}
 	}
@@ -222,6 +263,7 @@ func (a *desktop) tick() {
 	}
 }
 func (a *desktop) hot(id int) {
+	a.cancelExp()
 	if id == hotHide {
 		a.previous = boardContext{}
 		a.closeOverlay()
@@ -237,14 +279,39 @@ func (a *desktop) hot(id int) {
 		return
 	}
 	a.closeOverlay()
+	if id == hotExpBegin || id == hotExpEnd {
+		a.previous = boardContext{}
+		pos := cursorPos().Sub(b.Min)
+		if id == hotExpBegin {
+			a.expCal = true
+			a.start = pos
+			a.calWindow = h
+			a.notice(h, b, "Ahora marca la esquina inferior derecha de la lista con Ctrl + Alt + 4.")
+		} else if !a.expCal || h != a.calWindow {
+			a.notice(h, b, "Primero marca la esquina superior izquierda de la lista con Ctrl + Alt + 3.")
+		} else {
+			area, ok := expCorners(a.start, pos, b.Dx(), b.Dy())
+			if !ok {
+				a.notice(h, b, "Área no válida. Incluye las runas y los nombres de la lista.")
+				return
+			}
+			a.cfg.ExpArea = area
+			a.calWindow = 0
+			a.save()
+			a.notice(h, b, "Lista de Expedición guardada. Pulsa "+expCombos[a.cfg.ExpHot]+".")
+			a.redraw()
+		}
+		return
+	}
 	if id == hotBegin || id == hotEnd {
 		a.previous = boardContext{}
 		pos := cursorPos().Sub(b.Min)
 		if id == hotBegin {
+			a.expCal = false
 			a.start = pos
 			a.calWindow = h
 			a.notice(h, b, "Ahora sitúa el cursor en la esquina inferior derecha y pulsa Ctrl + Alt + 2.")
-		} else if h != a.calWindow {
+		} else if a.expCal || h != a.calWindow {
 			a.notice(h, b, "Primero usa Ctrl + Alt + 1 en la esquina superior izquierda del tablero.")
 		} else {
 			g, err := fromCorners(a.start, pos, b.Dx(), b.Dy())
@@ -262,7 +329,7 @@ func (a *desktop) hot(id int) {
 		}
 		return
 	}
-	if id != hotScan {
+	if id != hotScan && id != hotExp {
 		return
 	}
 	a.calWindow = 0
@@ -278,6 +345,11 @@ func (a *desktop) hot(id int) {
 	if err != nil {
 		a.previous = boardContext{}
 		a.notice(h, b, err.Error())
+		return
+	}
+	if id == hotExp {
+		a.previous = boardContext{}
+		a.startExp(h, b, snap, start)
 		return
 	}
 	grid := a.cfg.Grid
@@ -326,15 +398,26 @@ func (a *desktop) click(x, y int) {
 	case in(592, 0, 52, 69):
 		user.NewProc("DestroyWindow").Call(a.main)
 		return
-	case in(549, 0, 43, 69), in(448, 495, 166, 48):
+	case in(549, 0, 43, 69), in(448, 576, 166, 48):
 		procShow.Call(a.main, 6)
 		return
-	case in(364, 183, 231, 31):
+	case in(364, 285, 231, 31):
+		a.cfg.ExpHot = (a.cfg.ExpHot + 1) % len(expCombos)
+		a.st.ExpPaused = false
+	case in(456, 328, 139, 31):
+		if a.cfg.ExpArea != (expBox{}) {
+			a.cfg.ExpArea = expBox{}
+		} else {
+			alert("En el juego, abre Runeshape Combinations en inglés.\n\n1. En la esquina superior izquierda de la lista, pulsa Ctrl + Alt + 3.\n\n2. En la esquina inferior derecha de la última fila, pulsa Ctrl + Alt + 4.\n\nIncluye las runas y los nombres. Deja el título fuera. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
+			return
+		}
+	case in(364, 172, 231, 31):
 		a.cfg.Hot = (a.cfg.Hot + 1) % len(combos)
 		a.st.Paused = false
-	case in(456, 249, 139, 31):
+	case in(491, 411, 123, 40):
 		a.cfg.Timer = (a.cfg.Timer + 1) % len(durations)
-	case in(30, 335, 300, 40):
+	case in(30, 411, 286, 40):
+		a.cancelExp()
 		if len(a.leagues) == 0 {
 			return
 		}
@@ -350,7 +433,7 @@ func (a *desktop) click(x, y int) {
 			a.cancel()
 		}
 		a.refresh()
-	case in(490, 335, 124, 40):
+	case in(456, 215, 139, 31):
 		if a.cfg.Grid.Step > 0 {
 			a.cfg.Grid = Grid{}
 			a.cfg.ScreenH = 0
@@ -359,7 +442,7 @@ func (a *desktop) click(x, y int) {
 			alert("En el juego, abre los favores de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
 			return
 		}
-	case in(474, 415, 120, 41):
+	case in(474, 491, 120, 41):
 		a.refresh()
 		return
 	default:
@@ -410,6 +493,8 @@ func windowProc(h uintptr, code uint32, w, l uintptr) uintptr {
 			if app.cancel != nil {
 				app.cancel()
 			}
+			app.cancelExp()
+			close(app.jobs)
 			app.hotkeys(false)
 			app.closeOverlay()
 			user.NewProc("DestroyWindow").Call(app.over)
@@ -430,7 +515,7 @@ func main() {
 	}
 	m, er := windows.CreateMutex(nil, false, windows.StringToUTF16Ptr("Local\\ExileForgeRitualStandalone"))
 	if er == windows.ERROR_ALREADY_EXISTS {
-		alert("Ritual Price Detector ya está abierto. Busca su ventana en la barra de tareas.")
+		alert("Ya hay una instancia abierta. Cierra la versión anterior antes de iniciar " + projectName + ".")
 		return
 	}
 	if m != 0 {
@@ -462,9 +547,13 @@ func main() {
 	app.home = image.Pt((int(cx)-ir(homeW*app.k))/2, (int(cy)-ir(homeH*app.k))/2)
 	app.main, app.over, er = classAndWindows(windows.NewCallback(windowProc), app.k)
 	if er != nil {
-		alert("No se pudieron abrir las ventanas de Ritual. " + er.Error())
+		alert("No se pudieron abrir las ventanas de " + projectName + ". " + er.Error())
 		return
 	}
+	app.partial = make(chan Prices, 2)
+	app.jobs = make(chan expRequest, 1)
+	app.answers = make(chan expReply, 1)
+	go runReader(app.jobs, app.answers)
 	app.updates = make(chan string, 1)
 	go func(ch chan<- string) {
 		if newVersion := latestVersion(); newVersion != "" {

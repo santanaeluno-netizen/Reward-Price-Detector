@@ -9,3 +9,4 @@
 *.syso
 *.json
 __pycache__/
+/eng.traineddata

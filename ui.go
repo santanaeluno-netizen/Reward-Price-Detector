@@ -18,7 +18,7 @@ import (
 
 const (
 	homeW  = 644
-	homeH  = 564
+	homeH  = 680
 	ink    = 0x0c1219
 	body   = 0x111b25
 	raised = 0x192632
@@ -32,6 +32,8 @@ const (
 )
 
 type Settings struct {
+	ExpHot           int
+	ExpArea          expBox
 	League           string
 	Hot              int
 	Timer            int
@@ -39,10 +41,17 @@ type Settings struct {
 	ScreenW, ScreenH int
 }
 
+var expCombos = []string{"Ctrl + Alt + E", "Ctrl + Alt + F6", "Ctrl + Alt + F7"}
 var combos = []string{"Ctrl + Alt + R", "Ctrl + Alt + F8", "Ctrl + Alt + F9"}
 var durations = []int{18, 30, 10}
 
 func fixSettings(v Settings) Settings {
+	if v.ExpHot < 0 || v.ExpHot >= len(expCombos) {
+		v.ExpHot = 0
+	}
+	if v.ExpArea.rect(10000, 10000).Empty() {
+		v.ExpArea = expBox{}
+	}
 	if len(v.League) > 90 || v.League == "" {
 		v.League = defaultLeague
 	}
@@ -59,6 +68,7 @@ func fixSettings(v Settings) Settings {
 }
 
 type Status struct {
+	ExpPaused  bool
 	NewVersion string
 	Busy       bool
 	Paused     bool
@@ -180,32 +190,38 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.t(565, 40, 19, subC, false, "−")
 	c.t(607, 42, 22, subC, false, "×")
 	c.box(0, 70, homeW, 1, raised)
-	c.t(30, 112, 28, textC, true, "Únicos y Omens de Ritual")
-	c.t(30, 138, 14, subC, false, "Abre los favores y aparta el cursor de la cuadrícula antes de leerla.")
-	c.round(30, 159, 584, 135, 10, body, 255)
-	c.t(50, 193, 16, textC, true, "Leer y mostrar precios")
-	c.t(50, 216, 13, subC, false, "Una captura local por pulsación")
-	c.key(364, 183, 147, combos[s.Hot])
-	c.button(523, 183, 72, 31, "Cambiar", false)
-	c.box(50, 234, 544, 1, lineC)
-	c.t(50, 269, 14, subC, false, "Ocultar")
-	c.key(113, 249, 130, "Ctrl + Alt + X")
-	c.t(364, 269, 14, subC, false, "Duración")
-	c.button(456, 249, 139, 31, fmt.Sprintf("%d segundos", durations[s.Timer]), false)
-	c.t(31, 324, 12, dimC, true, "LIGA")
-	c.t(351, 324, 12, dimC, true, "CUADRÍCULA")
-	c.round(30, 335, 300, 40, 6, raised, 255)
-	c.text(45, 360, 15, textC, true, s.League, 238, 'l')
-	c.t(297, 361, 18, goldC, true, "›")
-	mode := "Automática"
-	button := "Ajustar"
-	if s.Grid.Step > 0 {
-		mode = "Manual"
-		button = "Restablecer"
+	c.t(30, 111, 25, textC, true, "Recompensas de Path of Exile 2")
+	c.t(30, 137, 14, subC, false, "Una captura por pulsación. Aparta el cursor de las recompensas.")
+	drawMode := func(y int, title, desc, key string, manual, blocked bool) {
+		c.round(30, y, 584, 103, 10, body, 255)
+		c.t(50, y+31, 17, textC, true, title)
+		c.text(50, y+54, 13, subC, false, desc, 295, 'l')
+		area, action := "Área automática", "Ajustar"
+		if manual {
+			area = "Área guardada"
+			action = "Restablecer"
+		}
+		tint := mintC
+		if blocked {
+			area = "Atajo ocupado"
+			tint = redC
+		}
+		c.t(50, y+83, 13, tint, true, area)
+		c.key(364, y+15, 147, key)
+		c.button(523, y+15, 72, 31, "Cambiar", false)
+		c.button(456, y+58, 139, 31, action, false)
 	}
-	c.t(351, 360, 15, textC, true, mode)
-	c.button(490, 335, 124, 40, button, false)
-	c.round(30, 397, 584, 78, 9, body, 255)
+	drawMode(157, "Ritual", "Únicos y Omens por icono", combos[s.Hot], s.Grid.Step > 0, st.Paused)
+	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", expCombos[s.ExpHot], s.ExpArea != (expBox{}), st.ExpPaused)
+	c.t(31, 400, 12, dimC, true, "LIGA")
+	c.t(335, 400, 12, dimC, true, "OCULTAR")
+	c.t(492, 400, 12, dimC, true, "DURACIÓN")
+	c.round(30, 411, 286, 40, 6, raised, 255)
+	c.text(45, 436, 15, textC, true, s.League, 230, 'l')
+	c.t(286, 437, 18, goldC, true, "›")
+	c.key(334, 415, 139, "Ctrl + Alt + X")
+	c.button(491, 411, 123, 40, fmt.Sprintf("%d segundos", durations[s.Timer]), false)
+	c.round(30, 473, 584, 78, 9, body, 255)
 	tint := mintC
 	msg := "Precios listos"
 	if p.Loaded == 0 {
@@ -219,31 +235,31 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		msg = "Consultando poe.ninja…"
 		tint = goldC
 	}
-	if st.Paused {
+	if st.Paused || st.ExpPaused {
 		msg = "Atajo en uso. Pulsa Cambiar."
 		tint = redC
 	}
-	c.round(50, 419, 9, 9, 5, tint, 255)
-	c.t(69, 429, 16, tint, true, msg)
+	c.round(50, 495, 9, 9, 5, tint, 255)
+	c.t(69, 505, 16, tint, true, msg)
 	detail := "Los precios se consultan por liga, sin clave."
 	if !p.Oldest.IsZero() {
-		detail = fmt.Sprintf("poe.ninja   ·   %d nombres con precio   ·   %s", st.Num, p.Oldest.Local().Format("15:04"))
+		detail = fmt.Sprintf("poe.ninja   ·   %d de %d categorías   ·   %s", p.Loaded, len(types), p.Oldest.Local().Format("15:04"))
 	}
-	c.text(50, 455, 13, subC, false, detail, 414, 'l')
-	c.button(474, 415, 120, 41, "Actualizar", false)
+	c.text(50, 531, 13, subC, false, detail, 414, 'l')
+	c.button(474, 491, 120, 41, "Actualizar", false)
 	if st.Message != "" {
 		clr := subC
 		if st.Warn {
 			clr = redC
 		}
-		c.text(31, 514, 14, clr, true, st.Message, 396, 'l')
-		c.text(31, 536, 12, dimC, false, st.Last, 396, 'l')
+		c.text(31, 596, 14, clr, true, st.Message, 396, 'l')
+		c.text(31, 618, 12, dimC, false, st.Last, 396, 'l')
 	} else {
-		c.t(31, 514, 14, textC, true, "Funciona en ventana o sin bordes.")
-		c.t(31, 536, 12, dimC, false, "Después de renovar las ofertas, vuelve a pulsar el atajo.")
+		c.t(31, 596, 14, textC, true, "Funciona en ventana o sin bordes.")
+		c.t(31, 618, 12, dimC, false, "Vuelve a pulsar el atajo al cambiar la lista.")
 	}
-	c.button(448, 495, 166, 48, "Minimizar", true)
-	c.text(homeW/2, 555, 11, dimC, false, "Aplicación independiente, sin afiliación ni respaldo de Grinding Gear Games.", 570, 'c')
+	c.button(448, 576, 166, 48, "Minimizar", true)
+	c.text(homeW/2, 661, 11, dimC, false, "Aplicación independiente, sin afiliación ni respaldo de Grinding Gear Games.", 570, 'c')
 	return c.m
 }
 

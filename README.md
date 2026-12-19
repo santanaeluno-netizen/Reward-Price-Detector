@@ -1,23 +1,43 @@
-# Ritual Price Detector
+# Reward Price Detector
 
 ![by Exile Forge](https://img.shields.io/badge/by-Exile%20Forge-17232e?labelColor=0c1219&color=e7b958) ![Desarrollador Santana](https://img.shields.io/badge/Desarrollador-Santana-287961) ![Windows x64](https://img.shields.io/badge/Windows-x64-29679c)
 
-**[Descargar para Windows x64](https://github.com/santanaeluno-netizen/Ritual-Price-Detector/releases/latest/download/RitualPriceDetector-Windows-x64.zip)** · [Versiones y cambios](https://github.com/santanaeluno-netizen/Ritual-Price-Detector/releases) · [Informar de un problema](https://github.com/santanaeluno-netizen/Ritual-Price-Detector/issues/new)
+**[Descargar para Windows x64 con ejecutable](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip)** · [Versiones y cambios](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases) · [Informar de un problema](https://github.com/santanaeluno-netizen/Reward-Price-Detector/issues/new)
 
-Ritual Price Detector **by Exile Forge** muestra precios orientativos sobre los únicos y Omens de los favores de Ritual en *Path of Exile 2*. Es una herramienta gratuita para Windows desarrollada por **Santana**. Puedes usarla sin iniciar sesión ni configurar claves.
+**Reward Price Detector · by Exile Forge** muestra los precios de las recompensas de Ritual y Expedición en *Path of Exile 2*. Es una aplicación gratuita para Windows desarrollada por **Santana**. Las consultas a poe.ninja se hacen por liga, sin claves ni inicio de sesión.
 
-[Download for Windows x64](https://github.com/santanaeluno-netizen/Ritual-Price-Detector/releases/latest/download/RitualPriceDetector-Windows-x64.zip) · [English instructions](docs/english.md)
+**Para jugar, descarga el ZIP de Windows en Releases.** El botón verde «Code → Download ZIP» descarga el código fuente. Si usabas Ritual Price Detector 0.1.4, cierra esa copia y descarga la nueva una vez. Los ajustes se conservan.
 
-![Ventana de Ritual Price Detector](docs/ventana.png)
+[Download for Windows x64](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip) · [English instructions](docs/english.md)
+
+![Ventana de Reward Price Detector](docs/ventana.png)
 
 ## Primer uso
 
-1. Descarga **RitualPriceDetector-Windows-x64.zip** desde la última versión. Extrae la carpeta completa y ejecuta **RitualPriceDetector.exe**. El ejecutable es portátil y se distribuye sin firma digital.
+1. Descarga **RewardPriceDetector-Windows-x64.zip** desde la última versión. Extrae la carpeta completa y ejecuta **RewardPriceDetector.exe**. El ejecutable es portátil y se distribuye sin firma digital.
 2. Verifica la liga, espera a que aparezca «Precios listos» y minimiza la ventana.
-3. Abre los favores de Ritual con el juego en ventana o sin bordes. Aparta el cursor de los iconos para que la descripción no los tape.
-4. Pulsa **Ctrl + Alt + R**. El precio aparece sobre cada objeto reconocido. Repite la lectura cuando cambien las recompensas. **Ctrl + Alt + X** oculta las etiquetas y descarta la lectura anterior.
+3. Juega en ventana o sin bordes. Abre el panel de recompensas y aparta el cursor. Mantén el juego en primer plano.
+4. Elige el atajo de la mecánica que tienes abierta. No necesitas cambiar de perfil.
 
-## Cuando queda poco tributo
+| Atajo | Acción |
+|---|---|
+| **Ctrl + Alt + R** | Lee los iconos de únicos y Omens de Ritual |
+| **Ctrl + Alt + E** | Lee los nombres en inglés de Runeshape Combinations en Expedición |
+| **Ctrl + Alt + X** | Cancela la lectura u oculta los precios |
+
+Repite la lectura cuando cambien las recompensas. Ambos atajos de lectura se pueden cambiar por separado.
+
+## Expedición
+
+Pulsa **Ctrl + Alt + E** con la lista visible. Junto a cada fila verás el nombre leído y su valor, cuando esté disponible. En las pilas se muestra el total y el importe por unidad. El lector compara dos lecturas de la misma imagen y hace una tercera cuando discrepan.
+
+Para una habilidad como *Repulsion* de nivel 20 se exige una cotización de *Repulsion* del mismo nivel en la liga elegida. Las gemas sin tallar y los materiales de mejora tienen su propia identidad. **No se utilizan como sustitutos.** Los soportes se buscan por el nombre del soporte.
+
+En los datos de [economía de PoE 2 de poe.ninja](https://poe.ninja/docs/api) faltan cotizaciones individuales de muchas habilidades de Expedición. **s/d** significa que falta una cotización exacta y vigente. **?** indica que debes comprobar la lectura. Ninguna de esas marcas significa precio cero.
+
+Si el lector no encuentra el panel, coloca el puntero en la esquina superior izquierda de la lista y pulsa **Ctrl + Alt + 3**. Haz lo mismo en la esquina inferior derecha con **Ctrl + Alt + 4**. Incluye las runas y los nombres, sin el encabezado. Aparta el cursor y repite el atajo de Expedición. «Restablecer» reactiva la detección automática solo para esa mecánica.
+
+## Ritual con poco tributo
 
 El lector compara la forma, la luminosidad relativa y el color de los iconos. También puede leer objetos apagados. Haz una lectura a color cuando puedas. Si el mismo tablero se oscurece, repite el atajo en menos de 90 segundos sin cambiar de ventana. El lector comprueba que las posiciones y los objetos sigan coincidiendo antes de aprovechar el color anterior.
 
@@ -26,18 +46,18 @@ El lector compara la forma, la luminosidad relativa y el color de los iconos. Ta
 | ex / div | Referencia de poe.ninja para la liga elegida, en Exalted o Divine |
 | ~ | La identificación del Omen utilizó el color de la lectura anterior |
 | ? | Hay varias identidades posibles. Revisa la ficha del objeto |
-| s/d | Icono identificado sin precio válido |
+| s/d | Recompensa identificada sin precio válido |
 | var. | Hay varias bases del mismo nombre. Consulta el intervalo en el panel |
 
 Una casilla sin etiqueta puede contener un objeto valioso. Comprueba las recompensas antes de gastar tributo. La app muestra precios agregados de únicos normales y valores por unidad de los Omens. El dibujo no permite comprobar tiradas, corrupción o cantidades. Los precios pueden diferir de los anuncios individuales y de las ventas.
 
-## Ajuste de la cuadrícula
+## Ajuste de la cuadrícula de Ritual
 
 Si los bordes aparecen desplazados, coloca el cursor sobre la esquina exterior superior izquierda de la primera casilla y pulsa **Ctrl + Alt + 1**. Repite en la esquina exterior inferior derecha de la última casilla con **Ctrl + Alt + 2**. Abarca las 12 columnas y 10 filas. «Restablecer» reactiva la detección automática. Hay más detalles en [LEEME.txt](LEEME.txt).
 
 ## Actualizaciones y privacidad
 
-La aplicación consulta la última versión estable de este repositorio al iniciarse. Si hay una nueva, pulsa el botón superior para abrir GitHub. Cierra el lector, extrae la versión nueva y vuelve a abrirla. Se conservan los ajustes. «Actualizar» en el panel de precios renueva las referencias de mercado respetando la caché.
+La aplicación consulta la última versión estable de este repositorio al iniciarse. Si hay una nueva, pulsa el botón superior para abrir GitHub. Cierra el lector, extrae la versión nueva y vuelve a abrirla. Se conservan los ajustes. «Actualizar» en el panel de precios consulta el mercado con una caché de 30 minutos. Si falla la red, puede usarse la última referencia durante menos de dos horas con un aviso. La hora corresponde a la consulta más antigua del conjunto cargado.
 
 Cada pulsación del atajo procesa una sola captura en memoria. Los píxeles se descartan después del análisis. La ayuda de color mantiene un registro breve de posiciones, nombres y huellas visuales en memoria. El programa consulta categorías y ligas de poe.ninja y la versión pública de GitHub. Las capturas y el inventario se quedan en el equipo. Todas las acciones del juego las realiza el jugador.
 
@@ -48,6 +68,6 @@ Cada pulsación del atajo procesa una sola captura en memoria. Los píxeles se d
 - [Créditos y avisos de terceros](AVISOS.txt)
 - [Política de herramientas de Grinding Gear Games](https://www.pathofexile.com/developer/docs#policy)
 
-**Ritual Price Detector · by Exile Forge · Santana**
+**Reward Price Detector · by Exile Forge · Santana**
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

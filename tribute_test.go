@@ -158,7 +158,7 @@ func TestPairOutput(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 95*time.Second)
 	defer cancel()
 	prices := n.load(ctx, defaultLeague)
-	if prices.Loaded != 9 {
+	if prices.Loaded != len(types) {
 		t.Fatalf("only %d categories", prices.Loaded)
 	}
 	var prev boardContext

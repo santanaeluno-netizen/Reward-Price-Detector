@@ -1,0 +1,266 @@
+package main
+
+import (
+	"image"
+	"math"
+	"sort"
+)
+
+// Runeshape Combinations uses a warm parchment panel, dark, right-aligned
+// English labels, and square runes on the left. All coordinates below are
+// measured from the current frame, never from a fixed monitor position.
+type expBox struct {
+	Left, Top, Right, Bottom float64
+}
+
+func (b expBox) rect(w, h int) image.Rectangle {
+	if b.Left < 0 || b.Top < 0 || b.Right > 1 || b.Bottom > 1 || b.Right <= b.Left || b.Bottom <= b.Top {
+		return image.Rectangle{}
+	}
+	return image.Rect(ir(b.Left*float64(w)), ir(b.Top*float64(h)), ir(b.Right*float64(w)), ir(b.Bottom*float64(h)))
+}
+func expCorners(a, b image.Point, w, h int) (expBox, bool) {
+	if a.X < 0 || a.Y < 0 || b.X > w || b.Y > h || b.X-a.X < 165 || b.Y-a.Y < 32 || w < 1 || h < 1 {
+		return expBox{}, false
+	}
+	return expBox{float64(a.X) / float64(w), float64(a.Y) / float64(h), float64(b.X) / float64(w), float64(b.Y) / float64(h)}, true
+}
+
+type expBand struct {
+	box   image.Rectangle
+	paper int
+}
+type expList struct {
+	box   image.Rectangle
+	bands []expBand
+}
+
+func (im Pixels) paperPanels() []image.Rectangle {
+	// Majority filter at reduced resolution joins the rows through narrow shadows.
+	step := min(8, max(2, im.Height/480))
+	w, h := im.Width/step, im.Height/step
+	if w < 50 || h < 20 || w*h > 7000000 {
+		return nil
+	}
+	stride := w + 1
+	sat := make([]int32, (h+1)*stride)
+	for y := 0; y < h; y++ {
+		var total int32
+		for x := 0; x < w; x++ {
+			r, g, b := im.rgb(x*step+step/2, y*step+step/2)
+			if r > 57 && r < 245 && g >= b+2 && r >= g-4 && r-b >= 9 && r-b < 84 && r*20 < b*31+200 {
+				total++
+			}
+			sat[(y+1)*stride+x+1] = sat[y*stride+x+1] + total
+		}
+	}
+	mask := make([]bool, w*h)
+	for y := 2; y < h-2; y++ {
+		for x := 2; x < w-2; x++ {
+			l, u := x-2, (y-2)*stride
+			d := u + 5*stride
+			mask[y*w+x] = sat[d+l+5]-sat[d+l]-sat[u+l+5]+sat[u+l] >= 16
+		}
+	}
+	type block struct {
+		size int
+		box  image.Rectangle
+	}
+	var found []block
+	q := make([]int, 0, 8192)
+	for start, on := range mask {
+		if !on {
+			continue
+		}
+		mask[start] = false
+		q = append(q[:0], start)
+		x1, y1, x2, y2 := w, h, 0, 0
+		for j := 0; j < len(q); j++ {
+			p := q[j]
+			x, y := p%w, p/w
+			x1, y1, x2, y2 = min(x1, x), min(y1, y), max(x2, x+1), max(y2, y+1)
+			for _, to := range [4]int{p - 1, p + 1, p - w, p + w} {
+				if mask[to] {
+					mask[to] = false
+					q = append(q, to)
+				}
+			}
+		}
+		bw, bh := x2-x1, y2-y1
+		if bw*step < 160 || bw*step > im.Height*13/10 || bh*step < 30 || len(q)*100 < 47*bw*bh || bh*4 > bw*11 {
+			continue
+		}
+		found = append(found, block{len(q), image.Rect(x1*step, y1*step, x2*step, y2*step)})
+	}
+	sort.Slice(found, func(i, j int) bool { return found[i].size > found[j].size })
+	var out []image.Rectangle
+	for _, v := range found[:min(5, len(found))] {
+		out = append(out, v.box)
+	}
+	return out
+}
+func (im Pixels) background(r image.Rectangle) int {
+	var bins [256]int
+	n := 0
+	for y := r.Min.Y; y < r.Max.Y; y += 2 {
+		for x := r.Min.X; x < r.Max.X; x += 2 {
+			bins[im.grey(x, y)]++
+			n++
+		}
+	}
+	sum := 0
+	for i, c := range bins {
+		sum += c
+		if 4*sum >= 3*n {
+			return i
+		}
+	}
+	return 0
+}
+func (im Pixels) findBands(b image.Rectangle) []expBand {
+	if b.Dx() < 155 || b.Dy() < 26 || !b.In(image.Rect(0, 0, im.Width, im.Height)) {
+		return nil
+	}
+	scale := float64(b.Dx()) / 538
+	px := func(f float64) int { return max(1, ir(f*scale)) }
+	// A short vertical scan at the end of each title avoids the runes at left.
+	left, right := b.Max.X-px(101), b.Max.X-px(19)
+	active := make([]bool, b.Dy())
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		bg := im.background(image.Rect(left, y-px(9), right, y+px(9)))
+		if bg < 45 {
+			continue
+		}
+		dark := 0
+		for x := left; x < right; x++ {
+			if im.grey(x, y)*100 < bg*55 {
+				dark++
+			}
+		}
+		active[y-b.Min.Y] = dark >= px(3) && dark*10 < (right-left)*7
+	}
+	var bands []expBand
+	for i := 0; i < len(active); {
+		if !active[i] {
+			i++
+			continue
+		}
+		start, stop := i, i
+		for i < len(active) && i-stop <= px(2)+1 {
+			if active[i] {
+				stop = i
+			}
+			i++
+		}
+		if stop-start+1 < px(7) || stop-start+1 > px(22) {
+			continue
+		}
+		center := b.Min.Y + (start+stop)/2
+		paper := im.background(image.Rect(left, center-px(11), right, center+px(11)))
+		// Walk backwards over the text. A gap larger than an inter-word space
+		// separates it from the rune tiles, regardless of how many are present.
+		end, first, blank := 0, 0, 0
+		for x := b.Max.X - px(10); x > b.Min.X+px(4); x-- {
+			n := 0
+			for yy := center - px(10); yy <= center+px(10); yy++ {
+				if im.grey(x, yy)*100 < paper*47 {
+					n++
+				}
+			}
+			if n >= max(1, px(1)) {
+				if end == 0 {
+					end = x + 1
+				}
+				first = x
+				blank = 0
+			} else if end != 0 {
+				blank++
+				if blank >= max(11, px(13)) {
+					break
+				}
+			}
+		}
+		if end-first < px(50) || end < b.Max.X-px(37) || first < b.Min.X+px(10) {
+			continue
+		}
+		box := image.Rect(first-px(2), center-px(12), end+px(4), center+px(12)).Intersect(b)
+		if box.Dy() < px(19) {
+			continue
+		}
+		if len(bands) > 0 && center-bands[len(bands)-1].box.Min.Y < px(37) {
+			continue
+		}
+		bands = append(bands, expBand{box, paper})
+		if len(bands) == 20 {
+			break
+		}
+	}
+	return bands
+}
+func (im Pixels) expedition(area expBox) expList {
+	manual := area.rect(im.Width, im.Height)
+	panels := []image.Rectangle{manual}
+	if manual.Empty() {
+		panels = im.paperPanels()
+	}
+	bestScore := -1
+	var best expList
+	for _, p := range panels {
+		// The outer wood border may merge with the parchment at lower
+		// resolutions. Rank possible right edges by shared label endings.
+		for _, inset := range []float64{0, .065, .025, .045, .085, -.015, .11} {
+			r := p
+			r.Max.X -= ir(float64(p.Dx()) * inset)
+			if r.Max.X > im.Width || (!manual.Empty() && inset < 0) {
+				continue
+			}
+			rows := im.findBands(r)
+			if len(rows) == 0 {
+				continue
+			}
+			var ends []int
+			for _, row := range rows {
+				ends = append(ends, row.box.Max.X)
+			}
+			sort.Ints(ends)
+			median := ends[len(ends)/2]
+			close := rows[:0]
+			for _, row := range rows {
+				if math.Abs(float64(row.box.Max.X-median)) <= float64(r.Dx())*.012 {
+					close = append(close, row)
+				}
+			}
+			score := len(close)*10 - (len(rows)-len(close))*3
+			if score > bestScore {
+				bestScore = score
+				best = expList{r, close}
+			}
+			if len(close) >= 8 && len(close) == len(rows) {
+				break
+			}
+		}
+	}
+	return best
+}
+
+// Normalize each row against its own paper instead of a fixed brightness.
+// A white margin isolates the text and avoids leaking adjacent icon edges.
+func (im Pixels) ocrCrop(row expBand, height int) *image.Gray {
+	b := row.box
+	scale := float64(height) / float64(max(1, b.Dy()))
+	pad := height / 2
+	w := ir(float64(b.Dx()) * scale)
+	dst := image.NewGray(image.Rect(0, 0, w+2*pad, height+2*pad))
+	for i := range dst.Pix {
+		dst.Pix[i] = 255
+	}
+	for j := 0; j < height; j++ {
+		for i := 0; i < w; i++ {
+			x := b.Min.X + min(b.Dx()-1, int((float64(i)+.5)/scale))
+			y := b.Min.Y + min(b.Dy()-1, int((float64(j)+.5)/scale))
+			l := float64(im.grey(x, y)) / float64(max(1, row.paper))
+			dst.Pix[(pad+j)*dst.Stride+pad+i] = byte(math.Min(255, math.Max(0, (l-.20)*445)))
+		}
+	}
+	return dst
+}

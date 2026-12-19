@@ -15,13 +15,13 @@ import (
 var embeddedVersion string
 var version = strings.TrimSpace(embeddedVersion)
 
-const projectName = "Ritual Price Detector"
+const projectName = "Reward Price Detector"
 const credit = "by Exile Forge"
 const author = "Santana"
-const repository = "santanaeluno-netizen/Ritual-Price-Detector"
+const repository = "santanaeluno-netizen/Reward-Price-Detector"
 const releasesPage = "https://github.com/" + repository + "/releases/latest"
 const releasesAPI = "https://api.github.com/repos/" + repository + "/releases/latest"
-const windowsAsset = "RitualPriceDetector-Windows-x64.zip"
+const windowsAsset = "RewardPriceDetector-Windows-x64.zip"
 
 func parseVersion(tag string) ([3]int, bool) {
 	var v [3]int
@@ -62,7 +62,7 @@ func checkRelease(ctx context.Context, client *http.Client) string {
 	if err != nil {
 		return ""
 	}
-	req.Header.Set("User-Agent", "RitualPriceDetector/"+version)
+	req.Header.Set("User-Agent", "RewardPriceDetector/"+version)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	res, err := client.Do(req)
 	if err != nil {

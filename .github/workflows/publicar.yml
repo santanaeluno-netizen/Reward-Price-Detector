@@ -1,4 +1,4 @@
-name: Comprobar y publicar Ritual Price Detector
+name: Comprobar y publicar Reward Price Detector
 
 on:
   push:
@@ -26,9 +26,42 @@ jobs:
           python3 scripts/build.py
           go test -race -count=1 ./...
 
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Probar el OCR y el paquete en Windows x64
+        run: python scripts/build.py
+      - name: Abrir y cerrar la aplicación del ZIP
+        shell: pwsh
+        run: |
+          Expand-Archive -Path dist/RewardPriceDetector-Windows-x64.zip -DestinationPath dist/check
+          $process = Start-Process -FilePath .\dist\check\RewardPriceDetector\RewardPriceDetector.exe -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+              Start-Sleep -Milliseconds 400
+              $process.Refresh()
+              if ($process.HasExited) { throw "La aplicación se cerró durante el inicio" }
+            } until ($process.MainWindowHandle -ne 0 -or (Get-Date) -gt $deadline)
+            if ($process.MainWindowTitle -notlike 'Reward Price Detector*Exile Forge') { throw "No se encontró la ventana del lector" }
+            Write-Output $process.MainWindowTitle
+            if (-not $process.CloseMainWindow() -or -not $process.WaitForExit(10000)) { throw "La aplicación no respondió al cierre" }
+            if ($process.ExitCode -ne 0) { throw "Cierre inesperado" }
+          } finally {
+            if (-not $process.HasExited) { $process.Kill() }
+          }
+
   publicar:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'santanaeluno-netizen/Ritual-Price-Detector'
-    needs: comprobar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'santanaeluno-netizen/Reward-Price-Detector'
+    needs: [comprobar, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -79,6 +112,6 @@ jobs:
           actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
           if [[ "$actual" != "$GITHUB_SHA" ]]; then exit 0; fi
           gh release create "$TAG" --target "$GITHUB_SHA" --latest \
-            --title "Ritual Price Detector $TAG · by Exile Forge" \
+            --title "Reward Price Detector $TAG · by Exile Forge" \
             --notes-file NOTAS.md \
-            dist/RitualPriceDetector-Windows-x64.zip dist/SHA256SUMS.txt
+            dist/RewardPriceDetector-Windows-x64.zip dist/RitualPriceDetector-Windows-x64.zip dist/SHA256SUMS.txt

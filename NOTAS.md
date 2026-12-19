@@ -1,11 +1,17 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-Descarga **RitualPriceDetector-Windows-x64.zip** en los archivos de esta versión. Extrae el ZIP y ejecuta **RitualPriceDetector.exe**. Se conservan los ajustes de las versiones anteriores. Windows puede mostrar un aviso porque el ejecutable se distribuye sin firma digital.
+[Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.2.0/RewardPriceDetector-Windows-x64.zip)
 
-- El lector reconoce mejor los iconos oscuros, los engarces y los objetos de una casilla.
-- La segunda lectura del mismo tablero puede usar el color anterior durante 90 segundos. El símbolo **~** identifica los precios que usan esa información.
-- El programa avisa al abrirse si hay una versión estable nueva en GitHub.
+Cierra la versión anterior, extrae el ZIP y abre **RewardPriceDetector.exe**. El programa conserva la configuración de Ritual. Windows puede advertir que el archivo se distribuye sin firma digital.
 
-Pulsa **Ctrl + Alt + R** para leer y **Ctrl + Alt + X** para ocultar. Verifica la liga y las fichas de los objetos antes de decidir. Los precios agregados proceden de poe.ninja.
+| Atajo | Acción |
+|---|---|
+| **Ctrl + Alt + R** | Leer los únicos y Omens de Ritual |
+| **Ctrl + Alt + E** | Leer Runeshape Combinations en inglés |
+| **Ctrl + Alt + X** | Ocultar o cancelar |
 
-[Guía en español](https://github.com/santanaeluno-netizen/Ritual-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Ritual-Price-Detector/blob/main/docs/english.md)
+Expedición muestra el total de la pila y el precio unitario de poe.ninja. Para las habilidades se exige nombre y nivel exactos. Muchas gemas de Expedición carecen de cotización individual en poe.ninja. Aparecen como **s/d**. El precio de una gema sin tallar nunca sustituye al de una habilidad.
+
+Descarga solo un ZIP de Windows. El archivo que empieza por RitualPriceDetector es una copia idéntica para los enlaces antiguos. Los dos archivos «Source code» son para desarrollo.
+
+[Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

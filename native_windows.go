@@ -206,7 +206,7 @@ func alert(message string) {
 func classAndWindows(fn uintptr, scale float64) (uintptr, uintptr, error) {
 	inst, _, _ := windows.NewLazySystemDLL("kernel32.dll").NewProc("GetModuleHandleW").Call(0)
 	title := windows.StringToUTF16Ptr(projectName + " · " + credit)
-	class := windows.StringToUTF16Ptr("RitualPriceDetector")
+	class := windows.StringToUTF16Ptr("RewardPriceDetector")
 	cur, _, _ := user.NewProc("LoadCursorW").Call(0, 32512)
 	icon, _, _ := user.NewProc("LoadIconW").Call(inst, 2)
 	if icon == 0 {

@@ -23,7 +23,7 @@ func TestReleaseNumbers(t *testing.T) {
 	}
 }
 func TestReleaseCheck(t *testing.T) {
-	body := `{"tag_name":"v95.1.0","draft":false,"prerelease":false,"assets":[{"name":"RitualPriceDetector-Windows-x64.zip","size":5120000,"state":"uploaded"}]}`
+	body := `{"tag_name":"v95.1.0","draft":false,"prerelease":false,"assets":[{"name":"RewardPriceDetector-Windows-x64.zip","size":5120000,"state":"uploaded"}]}`
 	for _, v := range []struct {
 		code       int
 		data, want string
