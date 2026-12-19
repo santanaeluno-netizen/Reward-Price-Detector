@@ -36,6 +36,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	if hy < pad {
 		hy = last + rh/2 + u(10)
 	}
+	priced, maxima, missing, review := v.counts(p, now)
 	if hy+u(71) < h {
 		c.round(x, hy, pw, u(71), u(8), ink, 250)
 		c.box(x+pad, hy, pw-2*pad, max(1, u(2)), goldC)
@@ -51,13 +52,18 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 		}
 		c.text(x+pw-pad, hy+u(22), u(12), subC, false, source, pw-u(126), 'r')
 		c.text(x+pad, hy+u(43), u(13), textC, true, s.League, pw-2*pad, 'l')
-		priced, missing, review := v.counts(p, now)
 		line := fmt.Sprintf("%d con precio   ·   %d sin datos   ·   %d por revisar", priced, missing, review)
+		if maxima > 0 {
+			line = fmt.Sprintf("%d precios  ·  %d máximos de referencia", priced, maxima)
+			if missing+review > 0 {
+				line = fmt.Sprintf("%d precios · %d máx. · %d s/d · %d por revisar", priced, maxima, missing, review)
+			}
+		}
 		if p.Loading && missing > 0 {
 			line = fmt.Sprintf("%d con precio   ·   Cargando cotizaciones…", priced)
 		} else if p.Loaded == 0 {
 			line = "Sin datos de mercado. Revisa la conexión."
-		} else if review > 0 && priced == 0 {
+		} else if review > 0 && priced+maxima == 0 {
 			line = "Revisa el área con Ctrl + Alt + 3 y 4"
 		}
 		c.text(x+pad, hy+u(61), u(12), subC, false, line, pw-2*pad, 'l')
@@ -71,6 +77,8 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 			tint = redC
 			name = "Lectura dudosa"
 			q.Detail = "Repite con " + expCombos[s.ExpHot]
+		} else if q.Maximum {
+			tint, name = goldC, q.Title
 		} else if q.Quoted {
 			tint = mintC
 			if exactReward(row.item, p).Div*float64(row.item.Count) >= 1 {
@@ -80,7 +88,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 		c.round(x, y, pw, rh, u(6), ink, 247)
 		c.round(x, y+u(5), max(2, u(3)), rh-u(10), 1, tint, 255)
 		right := u(100)
-		if !q.Quoted {
+		if !q.Quoted && !q.Maximum {
 			right = u(46)
 		}
 		fs := u(15)
@@ -98,7 +106,9 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	if foot+u(31) <= h && (hy < first || hy >= h) {
 		c.round(x, foot, pw, u(31), u(5), ink, 242)
 		hint, tint := expCombos[s.ExpHot]+"   Repetir     ·     Ctrl + Alt + X   Ocultar", subC
-		if s.ExpArea == (expBox{}) {
+		if maxima > 0 {
+			hint, tint = "Máx. del catálogo · Premio aleatorio", goldC
+		} else if s.ExpArea == (expBox{}) {
 			hint, tint = "Calibra la lista con Ctrl + Alt + 3 y 4", goldC
 		}
 		c.text(x+pw/2, foot+u(20), u(12), tint, false, hint, pw-2*pad, 'c')

@@ -1,0 +1,307 @@
+slot	name	base	status
+Amulet	Astramentis	Stellar Amulet	reference
+Amulet	Beacon of Azis	Solar Amulet	reference
+Amulet	Carnage Heart	Amber Amulet	reference
+Amulet	Defiance of Destiny	Jade Amulet	reference
+Amulet	Eye of Chayula	Gold Amulet	reference
+Amulet	Fireflower	Solar Amulet	reference
+Amulet	Fixation of Yix	Stellar Amulet	reference
+Amulet	Idol of Uldurn	Crimson Amulet	reference
+Amulet	Igniferis	Crimson Amulet	reference
+Amulet	Ligurium Talisman	Lapis Amulet	reference
+Amulet	Revered Resin	Amber Amulet	reference
+Amulet	Rondel of Fragility	Lunar Amulet	reference
+Amulet	Serpent's Egg	Gold Amulet	reference
+Amulet	Stone of Lazhwar	Lapis Amulet	reference
+Amulet	Surefooted Sigil	Jade Amulet	reference
+Amulet	The Anvil	Bloodstone Amulet	reference
+Amulet	The Everlasting Gaze	Azure Amulet	reference
+Amulet	The Pandemonius	Lapis Amulet	reference
+Amulet	Ungil's Harmony	Azure Amulet	reference
+Amulet	Yoke of Suffering	Bloodstone Amulet	reference
+Belt	Bijouborne	Double Belt	reference
+Belt	Birthright Buckle	Wide Belt	reference
+Belt	Coward's Legacy	Mail Belt	reference
+Belt	Goregirdle	Plate Belt	reference
+Belt	Headhunter	Heavy Belt	reference
+Belt	Keelhaul	Linen Belt	reference
+Belt	Mageblood	Utility Belt	reference
+Belt	Meginord's Girdle	Rawhide Belt	reference
+Belt	Midnight Braid	Linen Belt	reference
+Belt	Ryslatha's Coil	Ornate Belt	reference
+Belt	Shavronne's Satchel	Fine Belt	reference
+Belt	Soul Tether	Long Belt	reference
+Belt	Waistgate	Heavy Belt	reference
+Body Armour	Apron of Emiran	Hermit Garb	reference
+Body Armour	Ashrend	Pathfinder Coat	reference
+Body Armour	Belly of the Beast	Explorer Armour	reference
+Body Armour	Bitterbloom	Feathered Robe	reference
+Body Armour	Blackbraid	Fur Plate	reference
+Body Armour	Bramblejack	Rusted Cuirass	reference
+Body Armour	Briskwrap	Rhoahide Coat	reference
+Body Armour	Bristleboar	Leather Vest	reference
+Body Armour	Cloak of Defiance	Havoc Raiment	reference
+Body Armour	Cloak of Flame	Silk Robe	reference
+Body Armour	Coat of Red	Chain Mail	reference
+Body Armour	Couture of Crimson	Gilded Vestments	reference
+Body Armour	Doryani's Prototype	Scale Mail	reference
+Body Armour	Dustbloom	Studded Vest	reference
+Body Armour	Edyrn's Tusks	Iron Cuirass	reference
+Body Armour	Enfolding Dawn	Pilgrim Vestments	reference
+Body Armour	Foxshade	Quilted Vest	reference
+Body Armour	Ghostwrithe	Tattered Robe	reference
+Body Armour	Gloamgown	Elementalist Robe	reference
+Body Armour	Gloomform	Waxed Jacket	reference
+Body Armour	Greed's Embrace	Vaal Cuirass	reference
+Body Armour	Hyrri's Ire	Adorned Coat	reference
+Body Armour	Icetomb	Mail Vestments	reference
+Body Armour	Kaom's Heart	Conqueror Plate	reference
+Body Armour	Necromantle	Bone Raiment	reference
+Body Armour	Pariah's Embrace	Cloaked Mail	reference
+Body Armour	Prayers for Rain	Keth Raiment	reference
+Body Armour	Quatl's Molt	Serpentscale Coat	reference
+Body Armour	Redflare Conduit	Anchorite Garb	reference
+Body Armour	Sacrosanctum	Corvus Mantle	reference
+Body Armour	Sands of Silk	Shrouded Vest	reference
+Body Armour	Sierran Inheritance	Marabout Garb	reference
+Body Armour	Silks of Veneration	Arcane Raiment	reference
+Body Armour	Soul Mantle	Sacrificial Mantle	reference
+Body Armour	Tabula Rasa	Garment	reference
+Body Armour	Tetzlapokal's Desire	Votive Raiment	reference
+Body Armour	The Barrow Dweller	Rogue Armour	reference
+Body Armour	The Black Doubt	Hexer's Robe	reference
+Body Armour	The Brass Dome	Champion Cuirass	reference
+Body Armour	The Coming Calamity	Heroic Armour	reference
+Body Armour	The Covenant	Altar Robe	reference
+Body Armour	The Fallen Formation	Lamellar Mail	uncertain
+Body Armour	The Rat Cage	Scout's Vest	reference
+Body Armour	The Wanderer	Leather Vest	uncertain
+Body Armour	Titanrot Cataphract	Maraketh Cuirass	reference
+Body Armour	Vis Mortis	Scholar's Raiment	reference
+Body Armour	Voll's Protector	Plated Vestments	reference
+Body Armour	Wandering Reliquary	Steel Plate	reference
+Body Armour	Waveshaper	Tideseer Mantle	reference
+Body Armour	Widow's Reign	Knight Armour	reference
+Body Armour	Yriel's Fostering	Strider Vest	reference
+Body Armour	Zerphi's Serape	Reckoner Jacket	reference
+Boots	Birth of Fury	Stone Greaves	reference
+Boots	Bones of Ullr	Lattice Sandals	reference
+Boots	Bushwhack	Lizardscale Boots	reference
+Boots	Corpsewade	Iron Greaves	reference
+Boots	Darkray Vectors	Braced Sabatons	reference
+Boots	Gamblesprint	Embossed Boots	reference
+Boots	Ghostmarch	Threaded Shoes	reference
+Boots	Legionstride	Rough Greaves	reference
+Boots	Luminous Pace	Straw Sandals	reference
+Boots	Obern's Bastion	Stacked Sabatons	reference
+Boots	Powertread	Hunting Shoes	reference
+Boots	Seven-League Step	Featherweight Boots	uncertain
+Boots	The Infinite Pursuit	Bronze Greaves	reference
+Boots	The Knight-errant	Mail Sabatons	reference
+Boots	Thunderstep	Studded Boots	reference
+Boots	Trampletoe	Trimmed Greaves	reference
+Boots	Wake of Destruction	Secured Leggings	reference
+Boots	Wanderlust	Wrapped Sandals	reference
+Boots	Windscream	Feathered Sandals	reference
+Boots	Wondertrap	Silk Slippers	reference
+Bow	Death's Harp	Dualstring Bow	reference
+Bow	Doomfletch	Composite Bow	reference
+Bow	Lioneye's Glare	Heavy Bow	reference
+Bow	Quill Rain	Shortbow	reference
+Bow	Slivertongue	Zealot Bow	reference
+Bow	Splinterheart	Recurve Bow	reference
+Bow	The Flame of Hope	Tribal Bow	uncertain
+Bow	Voltaxic Rift	Fanatic Bow	reference
+Bow	Widowhail	Crude Bow	reference
+Crossbow	Mist Whisper	Makeshift Crossbow	reference
+Crossbow	Rampart Raptor	Tense Crossbow	reference
+Crossbow	Redemption	Trarthan Cannon	reference
+Crossbow	The Last Lament	Desolate Crossbow	reference
+Focus	Apep's Supremacy	Voodoo Focus	reference
+Focus	Carrion Call	Engraved Focus	reference
+Focus	Deathrattle	Twig Focus	reference
+Focus	Effigy of Cruelty	Antler Focus	reference
+Focus	Rathpith Globe	Sacred Focus	reference
+Focus	Serpent's Lesson	Tonal Focus	reference
+Focus	The Eternal Spark	Crystal Focus	reference
+Focus	Threaded Light	Woven Focus	reference
+Gloves	Atziri's Acuity	Moulded Mitts	reference
+Gloves	Aurseize	Layered Gauntlets	reference
+Gloves	Blueflame Bracers	Goldcast Cuffs	reference
+Gloves	Candlemaker	Sombre Gloves	reference
+Gloves	Deathblow	Doubled Gauntlets	reference
+Gloves	Demon Stitcher	Intricate Gloves	reference
+Gloves	Doedre's Tenure	Stitched Gloves	reference
+Gloves	Dreadfist	Bolstered Mitts	reference
+Gloves	Empire's Grasp	Titan Mitts	reference
+Gloves	Essentia Sanguis	Furtive Wraps	reference
+Gloves	Gravebind	Rope Cuffs	reference
+Gloves	Grip of Winter	Firm Bracers	reference
+Gloves	Idle Hands	Sectioned Bracers	reference
+Gloves	Jarngreipr	Ringmail Gauntlets	reference
+Gloves	Killjoy	Buckled Wraps	reference
+Gloves	Kitoko's Current	Jewelled Gloves	reference
+Gloves	Leopold's Applause	Embroidered Gloves	reference
+Gloves	Lochtonial Caress	Tempered Mitts	reference
+Gloves	Maligaro's Virtuosity	Fine Bracers	reference
+Gloves	Nightscale	Pauascale Gloves	reference
+Gloves	Northpaw	Suede Bracers	reference
+Gloves	Painter's Servant	Torn Gloves	reference
+Gloves	Plaguefinger	Gauze Wraps	reference
+Gloves	Shackles of the Wretched	Aged Cuffs	reference
+Gloves	Snakebite	Spined Bracers	reference
+Gloves	The Prisoner's Manacles	Kalguuran Cuffs	reference
+Gloves	Treefingers	Riveted Mitts	reference
+Gloves	Valako's Vice	Plate Gauntlets	reference
+Helmet	Alpha's Howl	Plumed Cap	reference
+Helmet	Atsak's Sight	Veiled Mask	reference
+Helmet	Atziri's Disdain	Gold Circlet	reference
+Helmet	Black Sun Crest	Wrapped Greathelm	reference
+Helmet	Blood Price	Fierce Greathelm	reference
+Helmet	Bronzebeard	Horned Crown	reference
+Helmet	Cornathaum	Heavy Crown	reference
+Helmet	Corona of the Red Sun	Warrior Greathelm	reference
+Helmet	Crown of Eyes	Vermeil Circlet	reference
+Helmet	Crown of Thorns	Twig Circlet	reference
+Helmet	Crown of the Pale King	Cultist Crown	reference
+Helmet	Crown of the Victor	Iron Crown	reference
+Helmet	Deidbell	Elite Greathelm	reference
+Helmet	Elevore	Hunter Hood	reference
+Helmet	Erian's Cobble	Guarded Helm	reference
+Helmet	Ezomyte Peak	Soldier Greathelm	reference
+Helmet	Goldrim	Felt Cap	reference
+Helmet	Greymake	Brimmed Helm	reference
+Helmet	Heatshiver	Velvet Cap	reference
+Helmet	Indigon	Magus Tiara	reference
+Helmet	Innsmouth	Shabby Hood	reference
+Helmet	Ironride	Visored Helm	reference
+Helmet	Mask of the Sanguimancer	Face Mask	reference
+Helmet	Mask of the Stitched Demon	Feathered Tiara	reference
+Helmet	Myris Uxor	Covert Hood	reference
+Helmet	Radiant Grief	Lace Hood	reference
+Helmet	Scold's Bridle	Jade Tiara	reference
+Helmet	Starkonja's Head	Leatherbound Hood	reference
+Helmet	The Bringer of Rain	Decorated Helm	reference
+Helmet	The Devouring Diadem	Wicker Tiara	reference
+Helmet	The Hollow Mask	Hewn Mask	reference
+Helmet	The Smiling Knight	Cowled Helm	reference
+Helmet	The Three Dragons	Solid Mask	reference
+Helmet	The Vertex	Tribal Mask	reference
+Helmet	The Vile Knight	Shielded Helm	reference
+Helmet	Thrillsteel	Spired Greathelm	reference
+Helmet	Veil of the Night	Martyr Crown	reference
+Helmet	Visage of Ayah	Beaded Circlet	reference
+Helmet	Wings of Caelyn	Rusted Greathelm	reference
+One Hand Mace	Brutus' Lead Sprinkler	Morning Star	reference
+One Hand Mace	Brynhand's Mark	Wooden Club	reference
+One Hand Mace	Frostbreath	Slim Mace	reference
+One Hand Mace	Mjölner	Torment Club	reference
+One Hand Mace	Nebuloch	Execratus Hammer	reference
+One Hand Mace	Sculpted Suffering	Warpick	reference
+One Hand Mace	Seeing Stars	Marching Mace	reference
+One Hand Mace	Trenchtimbre	Spiked Club	reference
+Quarterstaff	Matsya	Crescent Quarterstaff	reference
+Quarterstaff	Nazir's Judgement	Steelpoint Quarterstaff	reference
+Quarterstaff	Pillar of the Caged God	Long Quarterstaff	reference
+Quarterstaff	The Blood Thorn	Wrapped Quarterstaff	reference
+Quarterstaff	The Sentry	Gothic Quarterstaff	reference
+Quiver	Asphyxia's Wrath	Broadhead Quiver	reference
+Quiver	Blackgleam	Fire Quiver	reference
+Quiver	Cadiro's Gambit	Primed Quiver	reference
+Quiver	Rearguard	Blunt Quiver	reference
+Quiver	The Lethal Draw	Sacral Quiver	reference
+Ring	Andvarius	Gold Ring	reference
+Ring	Blackflame	Amethyst Ring	reference
+Ring	Blackheart	Iron Ring	reference
+Ring	Blistering Bond	Ruby Ring	reference
+Ring	Call of the Brotherhood	Topaz Ring	reference
+Ring	Cracklecreep	Ruby Ring	reference
+Ring	Death Rush	Emerald Ring	reference
+Ring	Doedre's Damning	Lazuli Ring	reference
+Ring	Dream Fragments	Sapphire Ring	reference
+Ring	Evergrasping Ring	Pearl Ring	reference
+Ring	Gifts from Above	Prismatic Ring	reference
+Ring	Glowswarm	Lazuli Ring	reference
+Ring	Heartbound Loop	Pearl Ring	reference
+Ring	Icefang Orbit	Iron Ring	reference
+Ring	Kalandra's Touch	Ring	reference
+Ring	Levinstone	Topaz Ring	reference
+Ring	Ming's Heart	Amethyst Ring	reference
+Ring	Original Sin	Amethyst Ring	reference
+Ring	Perandus Seal	Gold Ring	reference
+Ring	Polcirkeln	Sapphire Ring	reference
+Ring	Prized Pain	Iron Ring	reference
+Ring	Seed of Cataclysm	Lazuli Ring	reference
+Ring	Snakepit	Pearl Ring	reference
+Ring	The Burrower	Topaz Ring	reference
+Ring	Thief's Torment	Emerald Ring	reference
+Ring	Venopuncture	Iron Ring	reference
+Ring	Ventor's Gamble	Gold Ring	reference
+Ring	Vigilant View	Emerald Ring	reference
+Ring	Whisper of the Brotherhood	Sapphire Ring	reference
+Sceptre	Font of Power	Omen Sceptre	reference
+Sceptre	Guiding Palm of the Eye	Shrine Sceptre	reference
+Sceptre	Guiding Palm of the Heart	Shrine Sceptre	reference
+Sceptre	Guiding Palm of the Mind	Shrine Sceptre	reference
+Sceptre	The Dark Defiler	Rattling Sceptre	reference
+Shield	Alkem Eira	Blazon Crest Shield	reference
+Shield	Arvil's Wheel	Hardwood Targe	reference
+Shield	Bloodbarrier	Iron Buckler	reference
+Shield	Calgyra's Arc	Ornate Buckler	reference
+Shield	Chernobog's Pillar	Blacksteel Tower Shield	reference
+Shield	Crest of Ardura	Jingling Crest Shield	reference
+Shield	Dionadair	Splintered Tower Shield	reference
+Shield	Doomgate	Braced Tower Shield	reference
+Shield	Dunkelhalt	Leather Buckler	reference
+Shield	Feathered Fortress	Crescent Targe	reference
+Shield	Lycosidae	Rampart Tower Shield	reference
+Shield	Mahuxotl's Machination	Omen Crest Shield	reference
+Shield	Nocturne	Wooden Buckler	reference
+Shield	Oaksworn	Sigil Crest Shield	reference
+Shield	Prism Guardian	Intricate Crest Shield	reference
+Shield	Redblade Banner	Heraldric Tower Shield	reference
+Shield	Rise of the Phoenix	Omen Crest Shield	reference
+Shield	Rondel de Ezo	Plated Buckler	reference
+Shield	Saffell's Frame	Emblem Crest Shield	reference
+Shield	Silverthorne	Spiked Buckler	reference
+Shield	Sunsplinter	Array Buckler	reference
+Shield	The Surrender	Vaal Tower Shield	reference
+Shield	Window to Paradise	Barricade Tower Shield	reference
+Shield	Wulfsbane	Painted Tower Shield	reference
+Spear	Chainsting	Hunting Spear	reference
+Spear	Daevata's Wind	War Spear	reference
+Spear	Saitha's Spear	Barbed Spear	reference
+Spear	Skysliver	Winged Spear	reference
+Spear	Spire of Ire	Helix Spear	reference
+Spear	Splinter of Lorrata	Hardwood Spear	reference
+Spear	Tangletongue	Forked Spear	reference
+Spear	Tyranny's Grip	Ironhead Spear	reference
+Staff	Dusk Vigil	Ashen Staff	reference
+Staff	Earthbound	Voltaic Staff	reference
+Staff	Sire of Shards	Chiming Staff	reference
+Staff	Taryn's Shiver	Gelid Staff	reference
+Staff	The Searing Touch	Pyrophyte Staff	reference
+Staff	The Whispering Ice	Permafrost Staff	reference
+Sword	Agnar	Vampiric Longsword	reference
+Sword	Benevolence	Commander Sword	uncertain
+Sword	Makoto	Cursed Blade	uncertain
+Sword	Sable Edge	Covetous Blade	uncertain
+Talisman	Fury of the King	Ashbark Talisman	reference
+Talisman	Spiteful Floret	Nettle Talisman	reference
+Talisman	Surge of the Tide	Lumbering Talisman	reference
+Two Hand Mace	Brain Rattler	Studded Greatclub	reference
+Two Hand Mace	Chober Chaber	Leaden Greathammer	reference
+Two Hand Mace	Hoghunt	Felled Greatclub	reference
+Two Hand Mace	Hrimnor's Hymn	Oak Greathammer	reference
+Two Hand Mace	Quecholli	Crumbling Maul	reference
+Two Hand Mace	Shyaba	Temple Maul	reference
+Two Hand Mace	The Empty Roar	Cultist Greathammer	reference
+Two Hand Mace	The Hammer of Faith	Giant Maul	reference
+Two Hand Mace	Tidebreaker	Pointed Maul	reference
+Two Hand Mace	Trephina	Forge Maul	reference
+Wand	Adonia's Ego	Siphoning Wand	reference
+Wand	Cursecarver	Acrid Wand	reference
+Wand	Enezun's Charge	Volatile Wand	reference
+Wand	Lifesprig	Attuned Wand	reference
+Wand	Sanguine Diviner	Bone Wand	reference
+Wand	The Wicked Quill	Withered Wand	reference

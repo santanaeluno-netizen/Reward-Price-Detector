@@ -35,7 +35,7 @@ type expList struct {
 	bands []expBand
 }
 
-func (im Pixels) paperPanels() []image.Rectangle {
+func (im Pixels) paperPanels(minRed int) []image.Rectangle {
 	// Majority filter at reduced resolution joins the rows through narrow shadows.
 	step := min(8, max(2, im.Height/480))
 	w, h := im.Width/step, im.Height/step
@@ -48,7 +48,7 @@ func (im Pixels) paperPanels() []image.Rectangle {
 		var total int32
 		for x := 0; x < w; x++ {
 			r, g, b := im.rgb(x*step+step/2, y*step+step/2)
-			if r > 57 && r < 245 && g >= b+2 && r >= g-4 && r-b >= 9 && r-b < 84 && r*20 < b*31+200 {
+			if r > minRed && r < 245 && g >= b+2 && r >= g-4 && r-b >= 9 && r-b < 84 && r*20 < b*31+200 {
 				total++
 			}
 			sat[(y+1)*stride+x+1] = sat[y*stride+x+1] + total
@@ -221,12 +221,75 @@ func (im Pixels) clearRight(row expBand, width int) bool {
 	return true
 }
 
+// A first scan may have been calibrated with just a few rewards. The
+// list can grow above or below those rows. Only consider a candidate on
+// the same parchment, with matching scale and substantial overlap.
+func sameExpeditionPanel(selection, panel image.Rectangle) bool {
+	overlap := selection.Intersect(panel)
+	return !overlap.Empty() &&
+		min(selection.Dx(), panel.Dx())*4 >= max(selection.Dx(), panel.Dx())*3 &&
+		overlap.Dx()*4 >= min(selection.Dx(), panel.Dx())*3 &&
+		overlap.Dy()*2 >= min(selection.Dy(), panel.Dy())
+}
+
+func (candidate expList) extends(selected expList) bool {
+	if len(candidate.bands) == 0 || len(candidate.bands) < len(selected.bands) {
+		return false
+	}
+	if len(selected.bands) == 0 {
+		return true
+	}
+	// A matching crop wins ties unless a too-narrow box stopped at
+	// inter-word spaces before a shared suffix such as " Orb".
+	if len(candidate.bands) == len(selected.bands) &&
+		candidate.bands[0].box.Max.X-selected.bands[0].box.Max.X <= selected.box.Dx()/40 {
+		return false
+	}
+	matched := 0
+	for _, prior := range selected.bands {
+		y := (prior.box.Min.Y + prior.box.Max.Y) / 2
+		for _, current := range candidate.bands {
+			dx := current.box.Max.X - prior.box.Max.X
+			if y >= current.box.Min.Y && y < current.box.Max.Y && max(dx, -dx)*6 <= candidate.box.Dx() {
+				matched++
+				break
+			}
+		}
+	}
+	return matched*4 >= len(selected.bands)*3
+}
+
 func (im Pixels) expedition(area expBox) expList {
 	manual := area.rect(im.Width, im.Height)
-	panels := []image.Rectangle{manual}
-	if manual.Empty() {
-		panels = im.paperPanels()
+	var best expList
+	if !manual.Empty() {
+		best = im.expPanelRows([]image.Rectangle{manual})
 	}
+	// A dark frame needs the lower threshold. In a warm, brown scene it
+	// can merge the parchment with the map. Re-segment the SAME frame
+	// using just the brighter paper. Do not replace the saved calibration.
+	for _, floor := range []int{57, 104} {
+		panels := im.paperPanels(floor)
+		if !manual.Empty() {
+			nearby := panels[:0]
+			for _, p := range panels {
+				if sameExpeditionPanel(manual, p) {
+					nearby = append(nearby, p)
+				}
+			}
+			panels = nearby
+		}
+		full := im.expPanelRows(panels)
+		// Auto mode can compare disjoint panels. A one-row false positive
+		// on the map must not anchor the next pass to the wrong position.
+		if manual.Empty() && len(full.bands) > len(best.bands) || full.extends(best) {
+			best = full
+		}
+	}
+	return best
+}
+
+func (im Pixels) expPanelRows(panels []image.Rectangle) expList {
 	bestScore := -1
 	var best expList
 	for _, p := range panels {

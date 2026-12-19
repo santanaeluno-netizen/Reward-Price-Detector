@@ -69,8 +69,11 @@ func (a *desktop) receiveRead(v readReply) {
 
 func (a *desktop) expStatus(now time.Time) {
 	if v := a.visible.exp; v != nil {
-		ok, missing, rev := v.counts(a.prices, now)
+		ok, maxima, missing, rev := v.counts(a.prices, now)
 		a.st.Message = fmt.Sprintf("Expedición · %d con precio · %d s/d · %d por revisar", ok, missing, rev)
+		if maxima > 0 {
+			a.st.Message = fmt.Sprintf("Expedición · %d precios · %d máx. de referencia · %d s/d · %d por revisar", ok, maxima, missing, rev)
+		}
 		if a.prices.Loading && missing > 0 {
 			a.st.Message = "Expedición · Cargando precios de poe.ninja…"
 		}

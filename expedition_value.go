@@ -82,8 +82,8 @@ func parseReward(text string) expReward {
 }
 
 type expPrice struct {
-	Total, Detail string
-	Quoted        bool
+	Title, Total, Detail string
+	Quoted, Maximum      bool
 }
 
 // The lookup key for a named skill includes the entire name AND its level.
@@ -126,9 +126,31 @@ func exactReward(v expReward, p Prices) Quote {
 	return q
 }
 
+// Keep the unrounded market rate through multiplication. A stack and a
+// single orb can appear on the same board. Give the unit extra precision
+// when multiplying its two-decimal label would change the displayed total.
+func exchangePrice(q Quote, digits int) string {
+	if !q.Exchange {
+		return q.price(false)
+	}
+	n, unit := q.Ex, " ex"
+	if q.Div >= 1 || q.Ex <= 0 {
+		n, unit = q.Div, " div"
+	}
+	if n < .01 || n >= 1000 {
+		return q.price(false)
+	}
+	s := strconv.FormatFloat(n, 'f', digits, 64)
+	s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
+	return strings.Replace(s, ".", ",", 1) + unit
+}
+
 func rewardPrice(v expReward, p Prices, now time.Time) expPrice {
 	if v.Review || v.Count < 1 || v.Key == "" {
 		return expPrice{Total: "?", Detail: "Revisar lectura"}
+	}
+	if slot := uniqueSlot(v); slot != "" {
+		return uniqueReference(v, slot, p, now)
 	}
 	q := exactReward(v, p)
 	if !q.valid(now) || q.Range {
@@ -146,9 +168,20 @@ func rewardPrice(v expReward, p Prices, now time.Time) expPrice {
 	total := q
 	total.Ex *= float64(v.Count)
 	total.Div *= float64(v.Count)
-	val := expPrice{Total: total.price(false), Quoted: true, Detail: "Por unidad"}
+	val := expPrice{Total: exchangePrice(total, 2), Quoted: true, Detail: "Por unidad"}
 	if v.Count > 1 {
-		val.Detail = fmt.Sprintf("%d × %s c/u", v.Count, q.price(false))
+		unit := exchangePrice(q, 2)
+		if q.Exchange && (q.Div >= 1 || q.Ex <= 0) == (total.Div >= 1 || total.Ex <= 0) {
+			n := q.Ex
+			if q.Div >= 1 || q.Ex <= 0 {
+				n = q.Div
+			}
+			rounded, _ := strconv.ParseFloat(strconv.FormatFloat(n, 'f', 2, 64), 64)
+			if fmt.Sprintf("%.2f", rounded*float64(v.Count)) != fmt.Sprintf("%.2f", n*float64(v.Count)) {
+				unit = exchangePrice(q, 4)
+			}
+		}
+		val.Detail = fmt.Sprintf("%d × %s c/u", v.Count, unit)
 	} else if !q.Exchange {
 		val.Detail = "Base normal · sin ajustar tiradas"
 	}

@@ -31,6 +31,20 @@ func TestNetworkOptIn(t *testing.T) {
 	if len(p.Found) == 0 {
 		t.Fatal("empty market")
 	}
+	now := time.Now()
+	references := 0
+	for slot := range slotPage {
+		q, _ := p.maxima(slot, now)
+		if q.Name == "" {
+			t.Errorf("missing market reference for %s", slot)
+			continue
+		}
+		references++
+		if slot == "global" {
+			references++
+		} // Both recipe labels use the global scope.
+	}
+	t.Logf("Expedition reference labels %d/24", references)
 	if _, err := os.Stat(guideImage()); err == nil {
 		pic, err := readPicture(guideImage())
 		if err != nil {

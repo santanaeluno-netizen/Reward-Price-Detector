@@ -179,7 +179,7 @@ func expProof(t *testing.T, path string, src image.Image, v expeditionResult, p 
 	c.text(1020, 40, 15, subC, false, "Prueba de lectura   /   Expedición   ·   v"+version, 500, 'r')
 	draw.Draw(c.m, image.Rect(20, 78, 645, 806), src, image.Pt(510, 123), draw.Src)
 	draw.Draw(c.m, c.m.Bounds(), overlay, image.Pt(490, 45), draw.Over)
-	priced, missing, review := v.counts(p, now)
+	priced, _, missing, review := v.counts(p, now)
 	t.Log(fmt.Sprintf("priced %d, no exact price %d, review %d", priced, missing, review))
 	f, err := os.Create(path)
 	if err != nil {

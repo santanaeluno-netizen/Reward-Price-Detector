@@ -69,17 +69,19 @@ func (v expeditionResult) recognized(p Prices) bool {
 		if i.Review {
 			continue
 		}
-		if _, ok := p.Rewards[i.Key]; ok || p.Found[i.Key].Name != "" || i.HasCount || i.Level > 0 || i.Key == "verisium pile" || strings.HasPrefix(i.Key, "support ") {
+		if _, ok := p.Rewards[i.Key]; ok || p.Found[i.Key].Name != "" || uniqueSlot(i) != "" || i.HasCount || i.Level > 0 || i.Key == "verisium pile" || strings.HasPrefix(i.Key, "support ") {
 			return true
 		}
 	}
 	return false
 }
-func (v expeditionResult) counts(p Prices, now time.Time) (direct, missing, review int) {
+func (v expeditionResult) counts(p Prices, now time.Time) (direct, maxima, missing, review int) {
 	for _, row := range v.rows {
 		if row.item.Review {
 			review++
-		} else if rewardPrice(row.item, p, now).Quoted {
+		} else if price := rewardPrice(row.item, p, now); price.Maximum {
+			maxima++
+		} else if price.Quoted {
 			direct++
 		} else {
 			missing++

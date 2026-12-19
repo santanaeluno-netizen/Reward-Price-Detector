@@ -56,6 +56,16 @@ de Expedición. En ese caso verás «s/d». No se les asigna el precio de una
 gema sin tallar ni el de un material. Si ves «?», repite la captura.
 El OCR está incluido. No necesitas instalar programas adicionales.
 
+ÚNICOS ALEATORIOS DE EXPEDICIÓN
+
+«Máx.» muestra el nombre y el precio más alto entre las referencias de la
+categoría en tu liga. «Sin confirmar» indica una alternativa de mayor precio
+con dudas sobre su procedencia. Queda fuera del máximo principal.
+«Máx. global» ofrece una referencia del equipo cuando la receta no especifica
+categoría. El juego decide el premio. La lista de posibles resultados es
+parcial y el precio mostrado no predice el valor medio de una tirada.
+https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/unicos.md
+
 Si no se encuentra la lista, marca su esquina superior izquierda con
 Ctrl + Alt + 3 y la inferior derecha con Ctrl + Alt + 4. Incluye las runas
 y los nombres, dejando fuera el título y el marco. Pulsa Ctrl + Alt + E.

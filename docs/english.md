@@ -19,6 +19,8 @@ Press **Ctrl + Alt + T** again for another tooltip. Repeat the board scan after 
 
 Keep the Runeshape Combinations list visible in English. Move your cursor away and press **Ctrl + Alt + E** after each change. Read the item name, stack total and unit price beside the corresponding row. For manual calibration, point at the top left of the list and press **Ctrl + Alt + 3**, then point at the lower right and press **Ctrl + Alt + 4**. Include runes and names, excluding the title. The detector corrects small right-edge errors in the same screenshot and requires two matching readings, including stack size. A **…** indicates that the market feed is still loading.
 
+The reader checks both dim and bright parchment in a single frame and can recover new rows outside a short calibration. **Máx.** shows the highest eligible market reference in the app's partial catalog for that item slot. **Sin confirmar** marks a higher-priced candidate with uncertain drop restrictions, excluded from the main reference. **Máx. global** covers equipment across all slots when the recipe specifies no slot. The game rolls the reward. The overlay cannot verify the recipe's full drop pool, predict the result or calculate expected profit. [Catalog and methodology in Spanish](unicos.md).
+
 Named skills require the exact name and level from the same league. poe.ninja lacks individual prices for many Expedition gems. The app shows **s/d** in that case. Prices for uncut gems and upgrade materials are never substituted. The English OCR engine runs locally and is included in the executable.
 
 ## Reading the results

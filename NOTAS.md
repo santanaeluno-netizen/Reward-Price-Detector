@@ -1,12 +1,15 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-**Si ya tienes 0.3.0**, pulsa **Actualizar app** o **Instalar v0.3.1** y confirma. La aplicación se reiniciará conservando tus ajustes.
+**Si ya tienes 0.3.0 o 0.3.1**, pulsa **Actualizar app** o **Instalar v0.3.2** y confirma. La aplicación se reiniciará conservando tus ajustes.
 
-**Primera instalación** · [Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.1/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y ejecuta **RewardPriceDetector.exe**. Windows puede advertir que se distribuye sin firma digital. El ZIP con el nombre antiguo tiene el mismo contenido.
+**Primera instalación** · [Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.2/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y ejecuta **RewardPriceDetector.exe**. Windows puede advertir que se distribuye sin firma digital. El ZIP con el nombre antiguo tiene el mismo contenido.
 
 ## Expedición
 
-Corregimos el recorte que dejaba nombres incompletos como «Mystic All» y la lectura de pilas como «2x Runic Alloy». El lector vuelve a comprobar las letras y la cantidad en la misma captura. La aplicación distingue la carga de precios de una cotización ausente.
+- **Únicos por categoría.** El panel muestra el nombre y el precio del máximo de referencia de cada categoría. Se admiten 24 etiquetas, incluidas las de casco, guantes, botas y pechera. Las dos recetas sin categoría muestran una referencia global de equipo.
+- **Sin confirmar** distingue candidatos de mayor precio con dudas sobre su procedencia. El resultado de la receta es aleatorio. [Fuentes, selección y limitaciones](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.2/docs/unicos.md).
+- **Lectura de la lista completa.** Mejora la separación del pergamino sobre mapas marrones. Si aparecen más filas tras calibrar, el lector comprueba la lista en la misma imagen.
+- **Precios directos.** Se adelanta la carga de gemas sin tallar y equipo. Las pilas muestran el total y el precio unitario con mayor precisión.
 
 ## Calibra antes de escanear
 

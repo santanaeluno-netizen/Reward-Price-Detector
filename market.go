@@ -26,9 +26,9 @@ const defaultLeague = "Conquerors of Wraeclast"
 // Load the most common rewards first. Only the selected league and fixed
 // category names are sent. Row names, quantities and captures stay local.
 var types = []string{
-	"Currency", "Expedition", "Verisium", "LineageSupportGems", "Runes", "Ritual",
+	"Currency", "Expedition", "Verisium", "UncutGems", "LineageSupportGems", "Runes", "Ritual",
 	"UniqueArmours", "UniqueWeapons", "UniqueAccessories", "UniqueJewels", "UniqueFlasks", "UniqueCharms", "UniqueSanctumRelics", "UniqueTablets",
-	"Fragments", "Abyss", "Essences", "SoulCores", "Idols", "Delirium", "Breach", "Forgemarks", "PrecursorTablets", "UncutGems",
+	"Fragments", "Abyss", "Essences", "SoulCores", "Idols", "Delirium", "Breach", "Forgemarks", "PrecursorTablets",
 }
 
 // Numeric stash IDs and string exchange IDs occupy different namespaces.
@@ -76,6 +76,7 @@ type Quote struct {
 type Prices struct {
 	League                 string
 	Found                  map[string]Quote
+	Gear                   equipmentPages
 	Rewards                map[string]Quote
 	Loaded, Cached, Failed int
 	Oldest                 time.Time
@@ -241,6 +242,7 @@ func (p *Prices) add(c CachedPage) {
 		}
 		index[key] = q
 	}
+	p.Gear |= equipmentPage[c.Category]
 	p.Loaded++
 	if p.Oldest.IsZero() || p.Oldest.After(c.Checked) {
 		p.Oldest = c.Checked
@@ -419,8 +421,8 @@ func (n *Network) load(ctx context.Context, id string) Prices {
 func (n *Network) loadWithProgress(ctx context.Context, id string, progress func(Prices)) Prices {
 	p := emptyPrices(id)
 	consecutive := 0
-	for i, t := range types {
-		if progress != nil && (i == 6 || i == 14) && p.Loaded > 0 {
+	for _, t := range types {
+		if progress != nil && (t == "UniqueArmours" || t == "UniqueJewels") && p.Loaded > 0 {
 			snapshot := p
 			snapshot.Loading = true
 			snapshot.Rewards = maps.Clone(p.Rewards)

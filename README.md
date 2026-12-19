@@ -50,6 +50,10 @@ El lector coteja el encabezado de la ficha con nombres en inglés de únicos, Om
 
 Pulsa **Ctrl + Alt + E** con la lista visible. Junto a cada fila verás el nombre leído y su valor, cuando esté disponible. En las pilas se muestra el total y el importe por unidad. El lector comprueba que los nombres terminen en un margen libre. Si la selección quedó unos píxeles corta o demasiado ancha, busca el borde de la lista en la misma imagen. Solo acepta un resultado cuando al menos dos lecturas coinciden en el nombre, la cantidad y el nivel.
 
+En mapas de tonos marrones el lector prueba dos niveles de brillo en la misma imagen. Si la lista crece por arriba o por abajo, busca las filas nuevas en el mismo pergamino sin cambiar el área guardada.
+
+**Únicos aleatorios.** Para *Unique Helmet*, *Unique Boots*, *Unique Body Armour* y las demás categorías, **Máx.** muestra el nombre y el precio más alto entre las referencias del catálogo. **Sin confirmar** identifica una alternativa de mayor precio cuya obtención es dudosa. Las recetas *Rare Unique Item* y *Very Rare Unique Item* muestran un máximo global de equipo. El resultado es aleatorio y puede estar sujeto a restricciones. [Cómo se calcula y qué objetos cubre](docs/unicos.md).
+
 Para una habilidad como *Repulsion* de nivel 20 se exige una cotización de *Repulsion* del mismo nivel en la liga elegida. Las gemas sin tallar y los materiales de mejora tienen su propia identidad. **No se utilizan como sustitutos.** Los soportes se buscan por el nombre del soporte.
 
 En los datos de [economía de PoE 2 de poe.ninja](https://poe.ninja/docs/api) faltan cotizaciones individuales de muchas habilidades de Expedición. **…** indica que siguen cargándose los precios. **s/d** significa que falta una cotización exacta y vigente. **?** indica que debes comprobar la lectura. Ninguna de esas marcas significa precio cero.

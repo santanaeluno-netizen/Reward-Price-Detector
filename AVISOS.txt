@@ -16,6 +16,15 @@ Mercado  ·  https://poe.ninja/poe2/economy
 La consulta usa rutas públicas de terceros, sujetas a cambios y a disponibilidad.
 poe.ninja no patrocina esta aplicación. No se distribuye una base de precios.
 
+Referencias para los únicos de Expedición
+Nombres y bases de Path of Exile 2 contrastados con poe.ninja. Selección y
+clasificación adaptadas con datos de la comunidad de Path of Exile 2 Wiki
+y Prohibited Library. Atribución y licencia de la guía comunitaria
+https://www.poe2wiki.net/wiki/Guide%3AAnalysis_of_unique_item_tiers
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+El catálogo unique_pool.tsv se ofrece bajo CC BY-NC-SA 3.0 en lo aplicable.
+Consulta las fuentes y limitaciones en docs/unicos.md del repositorio.
+
 Catálogo, geometría de la cuadrícula y referencia para localizar el tributo
 https://github.com/saxe78/poe2pricer/tree/50bcf453437593559852b8c7d138438cb2745c80
 Catálogo del 12 de diciembre de 2026. La procedencia de los recursos se describe

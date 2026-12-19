@@ -121,7 +121,7 @@ func TestExpeditionAlloyScreen(t *testing.T) {
 					t.Logf("%s | %s | %s", row.item.Text, price.Total, price.Detail)
 				}
 			}
-			priced, missing, review := v.counts(p, now)
+			priced, _, missing, review := v.counts(p, now)
 			if review != 0 || market != "" && (priced != 9 || missing != 0) {
 				t.Errorf("%dp %v: %d prices, %d missing, %d for review", h, b, priced, missing, review)
 			}

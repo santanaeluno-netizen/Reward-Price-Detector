@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.2 · Reward Price Detector
+
+- Expedición localiza el pergamino sobre fondos marrones y recupera filas cuando la lista crece fuera del área calibrada.
+- Las 24 etiquetas de únicos muestran el máximo orientativo por categoría o una referencia global. Las piezas con dudas de procedencia aparecen aparte. [Criterios y cobertura](docs/unicos.md).
+- Se adelanta la carga de gemas sin tallar y equipo. El total de cada pila mantiene la precisión de la cotización antes del redondeo.
+- Se añaden pruebas de lectura, límites de calibración, separación de precios, caché y cobertura de categorías.
+
 ## 0.3.1 · Reward Price Detector
 
 - Expedición revisa el margen después de la última letra y corrige pequeños errores de selección al leer nombres con el mismo final, como las aleaciones.
