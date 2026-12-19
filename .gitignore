@@ -1,0 +1,11 @@
+/dist/
+/.env*
+/tmp/
+*.exe
+*.log
+*.zip
+*.tmp
+*.webp
+*.syso
+*.json
+__pycache__/

@@ -1,0 +1,486 @@
+//go:build windows && amd64
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"golang.org/x/sys/windows"
+	"image"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"time"
+	"unsafe"
+)
+
+const (
+	hotScan  = 101
+	hotHide  = 102
+	hotBegin = 103
+	hotEnd   = 104
+)
+
+type snapshot struct {
+	game   uintptr
+	bounds image.Rectangle
+	grid   Grid
+	hits   []Hit
+	note   string
+	until  time.Time
+}
+type pricesDone struct {
+	list   []string
+	prices Prices
+}
+type desktop struct {
+	previous                boardContext
+	main, over, watch, game uintptr
+	k                       float64
+	home                    image.Point
+	st                      Status
+	cfg                     Settings
+	path                    string
+	vision                  *Engine
+	prices                  Prices
+	net                     *Network
+	leagues                 []string
+	results                 chan pricesDone
+	updates                 chan string
+	refreshAt               time.Time
+	cancel                  context.CancelFunc
+	visible                 snapshot
+	start                   image.Point
+	calWindow               uintptr
+	registered              bool
+	painting                bool
+}
+
+var app desktop
+var defaultProc = user.NewProc("DefWindowProcW")
+
+func (a *desktop) save() {
+	if putFile(a.path, a.cfg) != nil {
+		a.st.Message = "No se pudo guardar la configuración."
+		a.st.Warn = true
+	}
+}
+func (a *desktop) redraw() {
+	if a.painting {
+		return
+	}
+	a.painting = true
+	defer func() { a.painting = false }()
+	if a.main == 0 {
+		return
+	}
+	iconic, _, _ := user.NewProc("IsIconic").Call(a.main)
+	if iconic != 0 {
+		return
+	}
+	var r rect
+	visible, _, _ := user.NewProc("IsWindowVisible").Call(a.main)
+	if visible != 0 {
+		user.NewProc("GetWindowRect").Call(a.main, uintptr(unsafe.Pointer(&r)))
+		a.home = image.Pt(int(r.L), int(r.T))
+	}
+	paint(a.main, a.home, drawHome(a.k, a.cfg, a.st, a.prices))
+}
+func (a *desktop) closeOverlay() {
+	if !a.visible.until.IsZero() {
+		procShow.Call(a.over, 0)
+	}
+	a.visible = snapshot{}
+}
+func (a *desktop) showOverlay() {
+	v := a.visible
+	if time.Now().After(v.until) || foreground() != v.game || gameBounds(v.game) != v.bounds {
+		a.closeOverlay()
+		return
+	}
+	panel := drawOverlay(v.bounds.Dx(), v.bounds.Dy(), v.grid, results(v.hits, a.prices, time.Now()), a.cfg, a.prices, v.note)
+	if !paint(a.over, v.bounds.Min, panel) {
+		a.closeOverlay()
+		a.st.Message = "Windows impidió dibujar las etiquetas."
+		a.st.Warn = true
+		a.redraw()
+		return
+	}
+	user.NewProc("SetWindowPos").Call(a.over, ^uintptr(0), 0, 0, 0, 0, 0x1|0x2|0x10|0x40)
+}
+func (a *desktop) notice(h uintptr, r image.Rectangle, note string) {
+	a.visible = snapshot{game: h, bounds: r, note: note, until: time.Now().Add(6 * time.Second)}
+	a.showOverlay()
+}
+func (a *desktop) refresh() {
+	if a.st.Busy {
+		return
+	}
+	a.st.Busy = true
+	id := a.cfg.League
+	a.redraw()
+	ctx, cancel := context.WithTimeout(context.Background(), 95*time.Second)
+	a.cancel = cancel
+	go func() {
+		defer cancel()
+		ids := a.net.leagues(ctx)
+		p := a.net.load(ctx, id)
+		a.results <- pricesDone{ids, p}
+	}()
+}
+func (a *desktop) received(v pricesDone) {
+	a.st.Busy = false
+	a.leagues = v.list
+	if v.prices.League != a.cfg.League {
+		a.refresh()
+		return
+	}
+	a.prices = v.prices
+	a.st.Num = 0
+	for _, refs := range a.vision.bySize {
+		for _, r := range refs {
+			if (r.Kind == "unique" || r.Kind == "omen") && a.prices.Found[normName(r.Name)].Name != "" {
+				a.st.Num++
+			}
+		}
+	}
+	a.refreshAt = a.prices.Oldest.Add(freshness)
+	if a.prices.Failed > 0 || a.refreshAt.Before(time.Now().Add(30*time.Second)) {
+		a.refreshAt = time.Now().Add(2 * time.Minute)
+	}
+	if a.prices.Failed > 0 {
+		a.st.Message = fmt.Sprintf("%d de %d categorías disponibles.", a.prices.Loaded, len(types))
+		a.st.Last = "Revisa la liga y la conexión a internet."
+		a.st.Warn = true
+	} else if a.st.Warn {
+		a.st.Message = ""
+		a.st.Last = ""
+		a.st.Warn = false
+	}
+	a.redraw()
+	if !a.visible.until.IsZero() {
+		a.showOverlay()
+	}
+}
+func (a *desktop) hotkeys(enable bool) {
+	if a.registered {
+		for i := hotScan; i <= hotEnd; i++ {
+			user.NewProc("UnregisterHotKey").Call(a.main, uintptr(i))
+		}
+		a.registered = false
+	}
+	if !enable {
+		return
+	}
+	keys := [...]uintptr{0x52, 0x77, 0x78}
+	bind := func(id, key uintptr) bool {
+		ok, _, _ := user.NewProc("RegisterHotKey").Call(a.main, id, 0x4003, key)
+		return ok != 0
+	}
+	a.registered = true
+	a.st.Paused = !bind(hotScan, keys[a.cfg.Hot])
+	hide, first, second := bind(hotHide, 'X'), bind(hotBegin, '1'), bind(hotEnd, '2')
+	if !hide || !first || !second {
+		a.st.Message = "Otro programa usa un atajo secundario."
+		a.st.Warn = true
+		a.st.Last = "Cierra otros overlays y vuelve al juego."
+	}
+	a.redraw()
+}
+func (a *desktop) tick() {
+	select {
+	case update := <-a.updates:
+		a.st.NewVersion = update
+		a.redraw()
+	case v := <-a.results:
+		a.received(v)
+	default:
+	}
+	active := foreground()
+	if !a.previous.at.IsZero() && time.Since(a.previous.at) >= colourTTL {
+		a.previous = boardContext{}
+	}
+	if a.watch != active {
+		a.previous = boardContext{}
+		a.watch = active
+		a.game = 0
+		a.hotkeys(false)
+		if active != 0 && active != a.main && active != a.over && gameWindow(active) {
+			a.game = active
+			a.hotkeys(true)
+			if a.st.Paused {
+				a.notice(active, gameBounds(active), "Atajo ocupado. Pulsa Cambiar en Ritual Price Detector.")
+			}
+		}
+	}
+	if !a.visible.until.IsZero() && (time.Now().After(a.visible.until) || active != a.visible.game || gameBounds(active) != a.visible.bounds) {
+		a.closeOverlay()
+	}
+	if time.Now().After(a.refreshAt) && !a.st.Busy && a.game != 0 {
+		a.refresh()
+	}
+}
+func (a *desktop) hot(id int) {
+	if id == hotHide {
+		a.previous = boardContext{}
+		a.closeOverlay()
+		a.calWindow = 0
+		return
+	}
+	h := foreground()
+	if h == 0 || h != a.game || !gameWindow(h) {
+		return
+	}
+	b := gameBounds(h)
+	if b.Empty() {
+		return
+	}
+	a.closeOverlay()
+	if id == hotBegin || id == hotEnd {
+		a.previous = boardContext{}
+		pos := cursorPos().Sub(b.Min)
+		if id == hotBegin {
+			a.start = pos
+			a.calWindow = h
+			a.notice(h, b, "Ahora sitúa el cursor en la esquina inferior derecha y pulsa Ctrl + Alt + 2.")
+		} else if h != a.calWindow {
+			a.notice(h, b, "Primero usa Ctrl + Alt + 1 en la esquina superior izquierda del tablero.")
+		} else {
+			g, err := fromCorners(a.start, pos, b.Dx(), b.Dy())
+			if err != nil {
+				a.notice(h, b, err.Error())
+				return
+			}
+			a.cfg.Grid = g
+			a.cfg.ScreenW = b.Dx()
+			a.cfg.ScreenH = b.Dy()
+			a.save()
+			a.calWindow = 0
+			a.notice(h, b, "Cuadrícula guardada. Para leerla, pulsa "+combos[a.cfg.Hot]+".")
+			a.redraw()
+		}
+		return
+	}
+	if id != hotScan {
+		return
+	}
+	a.calWindow = 0
+	if time.Now().After(a.refreshAt) {
+		a.refresh()
+	}
+	// Flush our previous composited window before the single manual sample.
+	if flush := dwm.NewProc("DwmFlush"); flush.Find() == nil {
+		flush.Call()
+	}
+	start := time.Now()
+	snap, err := captureOne(h, b)
+	if err != nil {
+		a.previous = boardContext{}
+		a.notice(h, b, err.Error())
+		return
+	}
+	grid := a.cfg.Grid
+	manual := grid.Step > 0 && a.cfg.ScreenW == b.Dx() && a.cfg.ScreenH == b.Dy()
+	if !manual {
+		grid, _ = a.vision.locate(snap)
+	}
+	if !grid.valid(b.Dx(), b.Dy()) {
+		a.previous = boardContext{}
+		a.notice(h, b, "No vi el tablero. Abre Ritual o marca las esquinas con Ctrl + Alt + 1 y 2.")
+		a.st.Message = "No se detectó el tablero de Ritual."
+		a.st.Last = "Usa Ajustar para calibrar el área del juego."
+		a.st.Warn = true
+		a.redraw()
+		return
+	}
+	hits := a.vision.detect(snap, grid)
+	a.previous.apply(a.vision, snap, grid, hits, time.Now(), h, a.cfg.League)
+	snap.Data = nil
+	a.visible = snapshot{game: h, bounds: b, grid: grid, hits: hits, until: time.Now().Add(time.Second * time.Duration(durations[a.cfg.Timer]))}
+	if len(hits) == 0 {
+		a.visible.until = time.Now().Add(6 * time.Second)
+	}
+	a.st.Warn = false
+	recognized, review := 0, 0
+	for _, v := range hits {
+		if v.Uncertain {
+			review++
+		} else {
+			recognized++
+		}
+	}
+	a.st.Message = fmt.Sprintf("Última lectura · %d identificados · %d por revisar", recognized, review)
+	a.st.Last = fmt.Sprintf("%s   /   %d × %d   /   %d ms", time.Now().Format("15:04:05"), b.Dx(), b.Dy(), time.Since(start).Milliseconds())
+	a.showOverlay()
+	a.redraw()
+}
+func (a *desktop) click(x, y int) {
+	in := func(i, j, w, h int) bool { return x >= i && x < i+w && y >= j && y < j+h }
+	switch {
+	case in(408, 18, 132, 34):
+		if err := windows.ShellExecute(windows.Handle(a.main), windows.StringToUTF16Ptr("open"), windows.StringToUTF16Ptr(releasesPage), nil, nil, 1); err != nil {
+			alert("Abre esta página en tu navegador para ver las versiones disponibles.\n\n" + releasesPage)
+		}
+		return
+	case in(592, 0, 52, 69):
+		user.NewProc("DestroyWindow").Call(a.main)
+		return
+	case in(549, 0, 43, 69), in(448, 495, 166, 48):
+		procShow.Call(a.main, 6)
+		return
+	case in(364, 183, 231, 31):
+		a.cfg.Hot = (a.cfg.Hot + 1) % len(combos)
+		a.st.Paused = false
+	case in(456, 249, 139, 31):
+		a.cfg.Timer = (a.cfg.Timer + 1) % len(durations)
+	case in(30, 335, 300, 40):
+		if len(a.leagues) == 0 {
+			return
+		}
+		i := slices.Index(a.leagues, a.cfg.League)
+		a.cfg.League = a.leagues[(i+1)%len(a.leagues)]
+		a.prices = emptyPrices(a.cfg.League)
+		a.st.Num = 0
+		a.st.Message = ""
+		a.st.Last = ""
+		a.closeOverlay()
+		a.save()
+		if a.st.Busy && a.cancel != nil {
+			a.cancel()
+		}
+		a.refresh()
+	case in(490, 335, 124, 40):
+		if a.cfg.Grid.Step > 0 {
+			a.cfg.Grid = Grid{}
+			a.cfg.ScreenH = 0
+			a.cfg.ScreenW = 0
+		} else {
+			alert("En el juego, abre los favores de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
+			return
+		}
+	case in(474, 415, 120, 41):
+		a.refresh()
+		return
+	default:
+		return
+	}
+	a.save()
+	a.redraw()
+}
+func windowProc(h uintptr, code uint32, w, l uintptr) uintptr {
+	if h != 0 && h == app.over {
+		if code == 0x84 {
+			return ^uintptr(0)
+		} // HTTRANSPARENT
+		if code == 0x21 {
+			return 3
+		} // MA_NOACTIVATE
+	}
+	if h != 0 && h == app.main {
+		switch code {
+		case 0x84:
+			p := point{int32(int16(l)), int32(int16(l >> 16))}
+			user.NewProc("ScreenToClient").Call(h, uintptr(unsafe.Pointer(&p)))
+			x, y := float64(p.X)/app.k, float64(p.Y)/app.k
+			if y < 69 && x < 549 && !(x >= 408 && x < 540 && y >= 18 && y < 52) {
+				return 2
+			}
+			return 1
+		case 0x202:
+			app.click(ir(float64(int16(l))/app.k), ir(float64(int16(l>>16))/app.k))
+			return 0
+		case 0x113:
+			app.tick()
+			return 0
+		case 0x312:
+			app.hot(int(w))
+			return 0
+		case 0x5:
+			if w == 0 {
+				app.redraw()
+			}
+			return 0
+		case 0x100:
+			if w == 27 {
+				procShow.Call(h, 6)
+			}
+			return 0
+		case 0x2:
+			if app.cancel != nil {
+				app.cancel()
+			}
+			app.hotkeys(false)
+			app.closeOverlay()
+			user.NewProc("DestroyWindow").Call(app.over)
+			user.NewProc("PostQuitMessage").Call(0)
+			return 0
+		}
+	}
+	v, _, _ := defaultProc.Call(h, uintptr(code), w, l)
+	return v
+}
+func main() {
+	runtime.LockOSThread()
+	aware := user.NewProc("SetProcessDpiAwarenessContext")
+	if aware.Find() == nil {
+		aware.Call(^uintptr(3))
+	} else {
+		user.NewProc("SetProcessDPIAware").Call()
+	}
+	m, er := windows.CreateMutex(nil, false, windows.StringToUTF16Ptr("Local\\ExileForgeRitualStandalone"))
+	if er == windows.ERROR_ALREADY_EXISTS {
+		alert("Ritual Price Detector ya está abierto. Busca su ventana en la barra de tareas.")
+		return
+	}
+	if m != 0 {
+		defer windows.CloseHandle(m)
+	}
+	dataDir := os.Getenv("LOCALAPPDATA")
+	if dataDir == "" {
+		dataDir, _ = os.UserConfigDir()
+	}
+	dataDir = filepath.Join(dataDir, "ExileForgeRitual")
+	engine, er := loadIndex()
+	if er != nil {
+		alert("No se pudo leer el catálogo local.")
+		return
+	}
+	app = desktop{path: filepath.Join(dataDir, "ajustes.json"), k: 1, vision: engine, results: make(chan pricesDone, 1), net: network(filepath.Join(dataDir, "mercado"))}
+	getFile(app.path, &app.cfg)
+	app.cfg = fixSettings(app.cfg)
+	app.prices = emptyPrices(app.cfg.League)
+	if dpi := user.NewProc("GetDpiForSystem"); dpi.Find() == nil {
+		v, _, _ := dpi.Call()
+		if v >= 96 {
+			app.k = float64(v) / 96
+		}
+	}
+	cx, _, _ := user.NewProc("GetSystemMetrics").Call(0)
+	cy, _, _ := user.NewProc("GetSystemMetrics").Call(1)
+	app.k = max(.78, min(app.k, float64(cy-72)/homeH, float64(cx-40)/homeW))
+	app.home = image.Pt((int(cx)-ir(homeW*app.k))/2, (int(cy)-ir(homeH*app.k))/2)
+	app.main, app.over, er = classAndWindows(windows.NewCallback(windowProc), app.k)
+	if er != nil {
+		alert("No se pudieron abrir las ventanas de Ritual. " + er.Error())
+		return
+	}
+	app.updates = make(chan string, 1)
+	go func(ch chan<- string) {
+		if newVersion := latestVersion(); newVersion != "" {
+			ch <- newVersion
+		}
+	}(app.updates)
+	app.refresh()
+	procShow.Call(app.main, 5)
+	user.NewProc("SetTimer").Call(app.main, 1, 180, 0)
+	var event msg
+	for {
+		v, _, _ := user.NewProc("GetMessageW").Call(uintptr(unsafe.Pointer(&event)), 0, 0, 0)
+		if int32(v) <= 0 {
+			break
+		}
+		user.NewProc("TranslateMessage").Call(uintptr(unsafe.Pointer(&event)))
+		user.NewProc("DispatchMessageW").Call(uintptr(unsafe.Pointer(&event)))
+	}
+}

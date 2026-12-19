@@ -1,0 +1,126 @@
+RITUAL PRICE DETECTOR                                v@VERSION@
+by Exile Forge     ·     Desarrollador   Santana
+Lector de únicos y Omens de Path of Exile 2           Windows x64
+
+DESCARGAS Y ACTUALIZACIONES
+
+https://github.com/santanaeluno-netizen/Ritual-Price-Detector/releases/latest
+
+Cada vez que se inicia la app comprueba si existe una versión estable más
+reciente con el ZIP de Windows. Al pulsar «Ver en GitHub» o el aviso de nueva
+versión se abre la página del proyecto. Descarga RitualPriceDetector-Windows-x64.zip,
+cierra el lector anterior, extrae el ZIP en otra carpeta y ejecuta
+RitualPriceDetector.exe. Se conservan los ajustes de Exile Forge Ritual.
+El botón «Actualizar» del panel de precios actualiza las cotizaciones.
+
+SI TE QUEDA POCO TRIBUTO
+
+Pulsa Ctrl + Alt + R con el tablero a color cuando puedas. Si después aparece
+en gris, repite el atajo en menos de 90 segundos. El lector compara la forma
+y el contraste en ambas situaciones. Funciona también si empiezas en gris.
+
+Si dos Omens se parecen demasiado, el color previo solo se usa cuando las
+posiciones e identidades reconocidas coinciden, hay al menos tres objetos
+únicos distintos de referencia y el icono conserva su forma. La app marca
+con ~ el precio que depende de esa lectura anterior. Si falta información,
+verás «?» o la casilla seguirá sin etiqueta. No interpretes un hueco como
+precio cero. Revisa la ficha del objeto en el juego si tienes dudas.
+
+Puedes repetir el atajo sin ocultar primero las etiquetas. Deja que se
+oculten solas si quieres conservar la lectura a color. Ctrl + Alt + X borra
+ese recuerdo. También se descarta al cambiar de ventana o calibrar de nuevo.
+El lector nunca aplaza una recompensa ni gasta tributo.
+
+PRIMER USO
+
+1. Extrae la carpeta entera y abre RitualPriceDetector.exe. Es portátil.
+   Windows puede advertir que el editor no está verificado. El ejecutable
+   se distribuye sin firma digital. No necesita privilegios de administrador.
+
+2. Verifica la liga. Al pulsar el nombre pasas a la siguiente de la lista.
+   Empieza en Conquerors of Wraeclast. Espera a ver «Precios listos».
+   Minimiza la ventana. El botón de cierre termina la aplicación.
+
+3. Juega en ventana sin bordes o en modo ventana. Abre los favores de Ritual
+   con el tablero completo a la vista. Aparta el cursor para que ninguna
+   descripción tape los iconos. Mantén el juego en primer plano.
+
+4. Pulsa Ctrl + Alt + R una vez. En los únicos y Omens reconocidos verás
+   la referencia de mercado cuando esté disponible. El número de la esquina
+   coincide con la lista lateral,
+   ordenada por valor cuando se dispone de conversión. Los clics llegan al
+   juego. El panel no sirve para comprar ni aplazar recompensas.
+
+5. Pulsa Ctrl + Alt + X para ocultar las etiquetas. De forma predeterminada
+   desaparecen a los 18 segundos. Si cambias las ofertas, pulsa de nuevo
+   Ctrl + Alt + R. Hasta entonces, las etiquetas reflejan la lectura anterior.
+
+En «Cambiar» puedes elegir Ctrl + Alt + F8 o Ctrl + Alt + F9. En «Duración»
+puedes elegir entre 10, 18 y 30 segundos. Los nombres del catálogo aparecen
+en inglés. El reconocimiento se basa en los iconos, sin leer el título.
+
+CÓMO INTERPRETAR LAS ETIQUETAS
+
+  ex     Orbes exaltados.       div    Orbes divinos.
+  ~      Identificado con ayuda de una lectura anterior a color.
+  ?      Identidad dudosa. Comprueba el nombre dentro del juego.
+  s/d    Objeto identificado sin referencia de precio utilizable.
+  var.   Hay varias bases del mismo nombre. Revisa el intervalo lateral.
+
+El color dorado señala valores desde 1 div. El gris indica pocos anuncios
+(menos de cinco), varias bases o una referencia ausente. El panel lateral
+muestra hasta 16 entradas si hay espacio. En ventanas estrechas se priorizan
+las etiquetas. Un objeto sin etiqueta también puede ser un objeto no detectado.
+
+La referencia procede de los precios agregados de poe.ninja para la liga.
+Para los únicos se usa la versión normal. El dibujo no revela las tiradas,
+engarces, corrupción, variantes especiales ni el coste en tributo. La cantidad
+de anuncios procede de la fuente y puede cambiar. Una cotización no garantiza
+una venta. Verifica los objetos valiosos antes de decidir.
+
+Los Omens se comparan por forma y color. El panel indica la referencia
+de intercambio POR UNIDAD. Si hay varias unidades, comprueba el número del
+juego. El número pequeño a la derecha es la posición en la lista. El programa
+no multiplica el precio por el tamaño de la pila. Cuando una etiqueta no cabe,
+se abrevia o redondea. Consulta el valor más preciso en la lista lateral.
+
+SI EL TABLERO NO COINCIDE
+
+  1. Abre Ritual, coloca el puntero en el vértice exterior superior izquierdo
+     de la primera casilla y pulsa Ctrl + Alt + 1 sin hacer clic.
+  2. Colócalo en el vértice exterior inferior derecho de la última casilla
+     y pulsa Ctrl + Alt + 2. Usa los números de la fila superior del teclado.
+     Incluye solo las 12 columnas y 10 filas, sin marco, título ni botones.
+  3. Aparta el cursor y vuelve a pulsar el atajo de lectura. El ajuste se
+     conserva para esa resolución. «Restablecer» vuelve al modo automático.
+
+Si la captura sale negra, comprueba que PoE 2 está en ventana sin bordes y sin
+ventanas encima. Si otro programa usa el mismo atajo, pulsa «Cambiar». Prueba
+con el ejecutable local del juego. Una sesión de streaming o de consola no
+tiene el proceso local de PoE que requiere la aplicación.
+
+PRIVACIDAD Y DATOS
+
+La aplicación captura una sola imagen del área visible de la ventana del juego
+por pulsación. Puede incluir ventanas superpuestas. Procesa la imagen en la
+memoria de tu PC y la descarta, sin guardarla ni enviarla. Para calibrar solo
+lee la posición del cursor. No lee el portapapeles, memoria ni archivos de PoE.
+No introduce pulsaciones ni mueve el ratón. La ayuda del color previo conserva
+solo en memoria las posiciones, nombres, una huella visual binaria y datos
+de sesión durante un máximo de 90 segundos. La lectura en gris no prolonga
+ese plazo. Los precios se consultan desde el mercado o su caché habitual.
+
+La app solicita ligas y categorías públicas a poe.ninja. La primera carga necesita
+internet. «Actualizar» respeta la caché de 30 minutos y las pausas del proveedor.
+La hora del panel corresponde a la consulta o revalidación más antigua del
+conjunto cargado, en hora local. Si falla la red, la app puede mostrar caché
+marcada durante menos de dos horas desde la consulta. Después omite el precio.
+Al iniciar, se consulta una vez la última versión pública en api.github.com.
+No se envían las capturas ni el inventario. Si GitHub no responde, el lector
+continúa funcionando. Solo se abre el navegador al pulsar el botón.
+Los ajustes y el mercado se guardan en %LOCALAPPDATA%\ExileForgeRitual.
+Para desinstalarla, cierra la aplicación y elimina ambas carpetas, la extraída
+y la de datos locales. Exile Forge Tasador se mantiene aparte.
+
+Aplicación comunitaria independiente. No requiere clave ni acceso a tu cuenta.
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

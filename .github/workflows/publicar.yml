@@ -1,0 +1,84 @@
+name: Comprobar y publicar Ritual Price Detector
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Comprobar el motor y los recursos de Windows
+        run: |
+          python3 scripts/build.py
+          go test -race -count=1 ./...
+
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'santanaeluno-netizen/Ritual-Price-Detector'
+    needs: comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: versiones-publicas
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Comprobar si la versión es nueva
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(cat VERSION)"
+          [[ "$tag" =~ ^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$ ]]
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          prev="$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName' | sort -V | tail -1)"
+          if [[ "$actual" != "$GITHUB_SHA" || "$tag" == "$prev" ]]; then
+            echo "Commit sustituido o versión ya publicada."
+            exit 0
+          fi
+          if [[ -n "$prev" && "$(printf '%s\n%s\n' "$prev" "$tag" | sort -V | tail -1)" != "$tag" ]]; then
+            echo "La versión debe ser posterior a $prev."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Crear y verificar el ZIP
+        if: steps.version.outputs.tag != ''
+        run: |
+          python3 scripts/build.py
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+      - name: Publicar la descarga estable
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then exit 0; fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest \
+            --title "Ritual Price Detector $TAG · by Exile Forge" \
+            --notes-file NOTAS.md \
+            dist/RitualPriceDetector-Windows-x64.zip dist/SHA256SUMS.txt
