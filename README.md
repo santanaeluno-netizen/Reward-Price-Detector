@@ -6,7 +6,7 @@
 
 **Reward Price Detector · by Exile Forge** muestra los precios de las recompensas de Ritual y Expedición en *Path of Exile 2*. Es una aplicación gratuita para Windows desarrollada por **Santana**. Las consultas a poe.ninja se hacen por liga, sin claves ni inicio de sesión.
 
-**Para jugar, descarga el ZIP de Windows en Releases.** El botón verde «Code → Download ZIP» descarga el código fuente. Si usabas Ritual Price Detector 0.1.4, cierra esa copia y descarga la nueva una vez. Los ajustes se conservan.
+**Para jugar, descarga el ZIP de Windows en Releases.** El botón verde «Code → Download ZIP» descarga el código fuente. Si usabas la versión 0.2.0 o una anterior, cierra esa copia y descarga la nueva una vez. A partir de 0.3.0 puedes instalar las siguientes versiones desde la propia aplicación.
 
 [Download for Windows x64](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip) · [English instructions](docs/english.md)
 
@@ -22,10 +22,21 @@
 | Atajo | Acción |
 |---|---|
 | **Ctrl + Alt + R** | Lee los iconos de únicos y Omens de Ritual |
+| **Ctrl + Alt + T** | Lee el nombre en inglés de una ficha de Ritual bajo el cursor |
 | **Ctrl + Alt + E** | Lee los nombres en inglés de Runeshape Combinations en Expedición |
 | **Ctrl + Alt + X** | Cancela la lectura u oculta los precios |
 
-Repite la lectura cuando cambien las recompensas. Ambos atajos de lectura se pueden cambiar por separado.
+Repite la lectura cuando cambien las recompensas. Puedes cambiar los atajos del tablero y de Expedición por separado. El de ficha es fijo.
+
+## Ritual cuando falta una etiqueta
+
+1. Abre los favores de Ritual y pulsa **Ctrl + Alt + R** con el cursor fuera del tablero. Basta con que se detecte la cuadrícula, incluso si no aparece ningún precio.
+2. Señala la recompensa que falta. Cuando se abra su ficha en inglés, pulsa **Ctrl + Alt + T** y mantén quieto el ratón alrededor de medio segundo. También puedes pulsar el atajo primero y señalar el objeto en los 12 segundos siguientes.
+3. Verás la casilla señalada y una tarjeta con el nombre y la referencia de poe.ninja. Para revisar otra recompensa, repite **Ctrl + Alt + T** sobre ella. Para volver a ver el conjunto, repite el atajo del tablero.
+
+La app procesa una sola captura por pulsación, de acuerdo con las [reglas de GGG para overlays](https://www.pathofexile.com/developer/docs#policy). Mientras esperas, solo comprueba la posición del cursor y la ventana activa. Si pasan 90 segundos desde el escaneo, cambias de ventana, usas **Ctrl + Alt + X** o cambias las ofertas, vuelve a escanear el tablero.
+
+El lector coteja el encabezado de la ficha con nombres en inglés de únicos, Omens y otros objetos de intercambio disponibles en el catálogo. Dos lecturas del mismo fotograma deben coincidir. Si no consigue confirmar un nombre, pide otra lectura. Si falta cotización, muestra **s/d**. El precio se refiere al nombre y la liga, sin valorar modificadores individuales.
 
 ## Expedición
 
@@ -57,9 +68,13 @@ Si los bordes aparecen desplazados, coloca el cursor sobre la esquina exterior s
 
 ## Actualizaciones y privacidad
 
-La aplicación consulta la última versión estable de este repositorio al iniciarse. Si hay una nueva, pulsa el botón superior para abrir GitHub. Cierra el lector, extrae la versión nueva y vuelve a abrirla. Se conservan los ajustes. «Actualizar» en el panel de precios consulta el mercado con una caché de 30 minutos. Si falla la red, puede usarse la última referencia durante menos de dos horas con un aviso. La hora corresponde a la consulta más antigua del conjunto cargado.
+Al abrirse, el programa comprueba la última versión estable de este repositorio. Pulsa **Actualizar app** para buscar una actualización o **Instalar v…** si ya hay una disponible. Revisa la versión y confirma la descarga. La aplicación comprueba el ZIP de GitHub, su SHA-256 y el ejecutable, se reinicia y conserva tus ajustes. **GitHub** abre las notas en el navegador.
 
-Cada pulsación del atajo procesa una sola captura en memoria. Los píxeles se descartan después del análisis. La ayuda de color mantiene un registro breve de posiciones, nombres y huellas visuales en memoria. El programa consulta categorías y ligas de poe.ninja y la versión pública de GitHub. Las capturas y el inventario se quedan en el equipo. Todas las acciones del juego las realiza el jugador.
+Mantén el nombre **RewardPriceDetector.exe** y la carpeta extraída en una ubicación con permiso de escritura. Se guarda la copia previa como `RewardPriceDetector.exe.anterior`. Si falla el arranque se intenta restaurarla. La comprobación de integridad no sustituye a una firma digital.
+
+**Actualizar precios** en el panel de precios consulta el mercado con una caché de 30 minutos. Si falla la red, puede usarse la última referencia durante menos de dos horas con un aviso. La hora corresponde a la consulta más antigua del conjunto cargado.
+
+Cada pulsación del atajo procesa una sola captura en memoria. Los píxeles se descartan después del análisis. La ayuda de color mantiene un registro breve de posiciones, nombres y huellas visuales en memoria. El programa consulta categorías y ligas de poe.ninja y la versión pública de GitHub. Solo descarga el paquete de actualización tras tu confirmación. Las capturas y el inventario se quedan en el equipo. Todas las acciones del juego las realiza el jugador.
 
 ## Proyecto
 

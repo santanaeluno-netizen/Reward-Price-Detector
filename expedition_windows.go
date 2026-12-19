@@ -11,11 +11,12 @@ import (
 
 // Called on the Windows UI thread. Never show a result after hiding the
 // overlay, changing focus, changing league or starting another capture.
-func (a *desktop) cancelExp() {
-	a.expID++
-	if a.expCancel != nil {
-		a.expCancel()
-		a.expCancel = nil
+func (a *desktop) cancelRead() {
+	a.readID++
+	a.armed = hoverArm{}
+	if a.readCancel != nil {
+		a.readCancel()
+		a.readCancel = nil
 	}
 	select {
 	case <-a.jobs:
@@ -25,20 +26,24 @@ func (a *desktop) cancelExp() {
 
 func (a *desktop) startExp(h uintptr, b image.Rectangle, frame Pixels, started time.Time) {
 	ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
-	a.expStart = started
-	a.expBounds = b
-	a.expCancel = cancel
-	a.jobs <- expRequest{ctx, a.expID, h, b, started, frame, a.cfg.ExpArea}
+	a.readStart = started
+	a.readBounds = b
+	a.readCancel = cancel
+	a.jobs <- readRequest{ctx: ctx, id: a.readID, game: h, bounds: b, started: started, im: frame, area: a.cfg.ExpArea}
 	a.notice(h, b, "Leyendo Expedición…   Ctrl + Alt + X para cancelar.")
 }
 
-func (a *desktop) receiveExp(v expReply) {
-	if v.id != a.expID || a.expCancel == nil {
+func (a *desktop) receiveRead(v readReply) {
+	if v.id != a.readID || a.readCancel == nil {
 		return
 	}
-	a.cancelExp()
+	a.cancelRead()
 	if foreground() != v.game || gameBounds(v.game) != v.bounds || time.Since(v.started) > 18*time.Second {
 		a.closeOverlay()
+		return
+	}
+	if v.card != nil {
+		a.receiveTitle(v)
 		return
 	}
 	if v.err != nil || !v.result.recognized(a.prices) {

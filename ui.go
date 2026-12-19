@@ -68,8 +68,10 @@ func fixSettings(v Settings) Settings {
 }
 
 type Status struct {
+	TipPaused  bool
 	ExpPaused  bool
 	NewVersion string
+	AppAction  string
 	Busy       bool
 	Paused     bool
 	Message    string
@@ -178,20 +180,24 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.box(0, 0, homeW, homeH, ink)
 	c.box(0, 0, homeW, 2, goldC)
 	c.mark(40, 36, 16)
-	c.t(68, 31, 20, textC, true, projectName)
+	c.t(68, 31, 19, textC, true, projectName)
 	c.t(68, 53, 13, goldC, true, credit)
 	c.t(174, 53, 13, subC, false, "·   Desarrollador   "+author)
-	c.text(395, 40, 12, subC, false, "v"+version, 65, 'r')
-	tab := "Ver en GitHub"
+	c.text(320, 31, 12, subC, false, "v"+version, 55, 'r')
+	tab := "Actualizar app"
 	if st.NewVersion != "" {
-		tab = "Nueva v" + st.NewVersion
+		tab = "Instalar v" + st.NewVersion
 	}
-	c.button(408, 18, 132, 34, tab, st.NewVersion != "")
+	if st.AppAction != "" {
+		tab = st.AppAction
+	}
+	c.button(331, 18, 151, 34, tab, st.NewVersion != "" && st.AppAction == "")
+	c.button(487, 18, 62, 34, "GitHub", false)
 	c.t(565, 40, 19, subC, false, "−")
 	c.t(607, 42, 22, subC, false, "×")
 	c.box(0, 70, homeW, 1, raised)
 	c.t(30, 111, 25, textC, true, "Recompensas de Path of Exile 2")
-	c.t(30, 137, 14, subC, false, "Una captura por pulsación. Aparta el cursor de las recompensas.")
+	c.t(30, 137, 14, subC, false, "Tras leer el tablero, señala un objeto y pulsa Ctrl + Alt + T para leer su ficha.")
 	drawMode := func(y int, title, desc, key string, manual, blocked bool) {
 		c.round(30, y, 584, 103, 10, body, 255)
 		c.t(50, y+31, 17, textC, true, title)
@@ -207,11 +213,20 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 			tint = redC
 		}
 		c.t(50, y+83, 13, tint, true, area)
+		if title == "Ritual" {
+			hint := "Ficha   " + tipKey
+			color := subC
+			if st.TipPaused {
+				hint = "Atajo de ficha en uso"
+				color = redC
+			}
+			c.text(442, y+83, 13, color, true, hint, 220, 'r')
+		}
 		c.key(364, y+15, 147, key)
 		c.button(523, y+15, 72, 31, "Cambiar", false)
 		c.button(456, y+58, 139, 31, action, false)
 	}
-	drawMode(157, "Ritual", "Únicos y Omens por icono", combos[s.Hot], s.Grid.Step > 0, st.Paused)
+	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", combos[s.Hot], s.Grid.Step > 0, st.Paused)
 	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", expCombos[s.ExpHot], s.ExpArea != (expBox{}), st.ExpPaused)
 	c.t(31, 400, 12, dimC, true, "LIGA")
 	c.t(335, 400, 12, dimC, true, "OCULTAR")
@@ -245,8 +260,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	if !p.Oldest.IsZero() {
 		detail = fmt.Sprintf("poe.ninja   ·   %d de %d categorías   ·   %s", p.Loaded, len(types), p.Oldest.Local().Format("15:04"))
 	}
-	c.text(50, 531, 13, subC, false, detail, 414, 'l')
-	c.button(474, 491, 120, 41, "Actualizar", false)
+	c.text(50, 531, 13, subC, false, detail, 378, 'l')
+	c.button(439, 491, 155, 41, "Actualizar precios", false)
 	if st.Message != "" {
 		clr := subC
 		if st.Warn {
@@ -305,7 +320,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 	u := func(x int) int { return ir(float64(x) * k) }
 	if info != "" || !g.valid(w, h) || len(list) == 0 {
 		if info == "" {
-			info = "No se reconocieron únicos ni Omens. Comprueba el tablero."
+			info = "Pulsa Ctrl + Alt + T y señala un objeto para leer su nombre."
 		}
 		tw := min(w-24, u(650))
 		th := u(84)
@@ -386,7 +401,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		}
 		if by+u(34) <= h {
 			c.round((w-boxW)/2, by, boxW, u(34), u(6), ink, 247)
-			c.text(w/2, by+u(22), u(14), textC, true, source+"  ·  Precios orientativos  ·  Ctrl+Alt+X", boxW-10, 'c')
+			c.text(w/2, by+u(22), u(14), textC, true, source+"  ·  Ctrl+Alt+T Ficha  ·  Ctrl+Alt+X Ocultar", boxW-10, 'c')
 		}
 		return c.m
 	}
@@ -437,8 +452,8 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		line = fmt.Sprintf("+%d en el tablero · Precios de referencia", len(list)-limit)
 	}
 	c.text(px+u(14), yy+u(21), u(12), subC, false, line, pw-u(25), 'l')
-	c.text(px+u(14), yy+u(42), u(12), subC, false, combos[s.Hot]+"   Repetir lectura", pw-u(25), 'l')
-	c.text(px+u(14), yy+u(60), u(12), subC, false, "Ctrl + Alt + X   Ocultar", pw-u(25), 'l')
+	c.text(px+u(14), yy+u(42), u(12), subC, false, "Ctrl + Alt + T   Leer una ficha por nombre", pw-u(25), 'l')
+	c.text(px+u(14), yy+u(60), u(12), subC, false, combos[s.Hot]+"   Repetir    ·    Ctrl + Alt + X   Ocultar", pw-u(25), 'l')
 	return c.m
 }
 func strconvI(n int) string { return fmt.Sprint(n) }

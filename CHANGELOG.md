@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.0 · Reward Price Detector
+
+- Ctrl + Alt + T lee el nombre de una ficha de Ritual en inglés tras escanear el tablero. Funciona también si ningún icono recibió una etiqueta.
+- Se destaca la casilla señalada y se muestra la referencia de poe.ninja para la liga elegida. Dos lecturas locales de la misma captura deben coincidir.
+- «Actualizar app» permite confirmar la descarga de una nueva versión estable, verificarla e instalarla con reinicio y copia de seguridad. «Actualizar precios» mantiene su función independiente.
+- Pruebas de nombres, cancelaciones, paquetes inválidos, recuperación y reemplazo del ejecutable en Windows x64.
+
 ## 0.2.0 · Reward Price Detector
 
 - Ritual y Expedición en una sola aplicación. Se mantienen las preferencias y los atajos de Ritual.

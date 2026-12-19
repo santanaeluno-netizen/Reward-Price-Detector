@@ -5,6 +5,7 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"image"
 	"image/png"
 	"io"
 	"strings"
@@ -40,9 +41,15 @@ func (r *rowReader) read(ctx context.Context, im Pixels, b expBand, height int) 
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
+	return r.recognize(ctx, im.ocrCrop(b, height))
+}
+func (r *rowReader) recognize(ctx context.Context, crop image.Image) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	var encoded bytes.Buffer
 	enc := png.Encoder{CompressionLevel: png.BestSpeed}
-	if err := enc.Encode(&encoded, im.ocrCrop(b, height)); err != nil {
+	if err := enc.Encode(&encoded, crop); err != nil {
 		return "", err
 	}
 	if err := r.engine.LoadImage(ctx, &encoded, gogosseract.LoadImageOptions{}); err != nil {

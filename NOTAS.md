@@ -1,12 +1,17 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-[Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.2.0/RewardPriceDetector-Windows-x64.zip)
+[Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.0/RewardPriceDetector-Windows-x64.zip)
 
-Cierra la versión anterior, extrae el ZIP y abre **RewardPriceDetector.exe**. El programa conserva la configuración de Ritual. Windows puede advertir que el archivo se distribuye sin firma digital.
+Si usabas la versión 0.2.0 o una anterior, cierra el lector, extrae el ZIP en una carpeta con permiso de escritura y abre **RewardPriceDetector.exe**. Se conservan los ajustes. El ejecutable se distribuye sin firma digital.
+
+**Ritual por nombre.** Si falta una etiqueta, señala el objeto y pulsa **Ctrl + Alt + T** con su ficha en inglés visible. Mantén el cursor quieto alrededor de medio segundo. Verás la casilla, el nombre y la cotización de poe.ninja si está disponible. Repite el atajo para cada objeto. Vuelve a escanear el tablero si cambias de ofertas, cambias de ventana, ocultas el panel con el atajo o pasan 90 segundos.
+
+**Actualizaciones desde la app.** Para las siguientes versiones pulsa **Actualizar app** o **Instalar v…** y confirma la descarga. La aplicación verifica el paquete, conserva una copia del ejecutable anterior y se reinicia. **Actualizar precios** sigue dedicado a las cotizaciones.
 
 | Atajo | Acción |
 |---|---|
 | **Ctrl + Alt + R** | Leer los únicos y Omens de Ritual |
+| **Ctrl + Alt + T** | Leer una ficha tras escanear el tablero de Ritual |
 | **Ctrl + Alt + E** | Leer Runeshape Combinations en inglés |
 | **Ctrl + Alt + X** | Ocultar o cancelar |
 

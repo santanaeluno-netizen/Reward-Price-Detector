@@ -86,14 +86,14 @@ func TestExpeditionOverlaySides(t *testing.T) {
 }
 func TestExpeditionNoPanel(t *testing.T) {
 	blank := pixels(create(1280, 720, 1).m)
-	var e expReader
-	_, err := e.scan(expRequest{ctx: context.Background(), im: blank})
+	var e localReader
+	_, err := e.scan(readRequest{ctx: context.Background(), im: blank})
 	if err != errNoRows || e.r != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := e.scan(expRequest{ctx: ctx, im: blank}); err != context.Canceled {
+	if _, err := e.scan(readRequest{ctx: ctx, im: blank}); err != context.Canceled {
 		t.Fatal(err)
 	}
 }
@@ -104,7 +104,7 @@ func TestExpeditionRealFrame(t *testing.T) {
 		"Skill Level 20: Fragments Of The Past", "Skill Level 20: Eternal March", "Skill Level 20: Detonate Living", "Verisium Pile", "Support: Concussive Runes",
 	}
 	ctx := context.Background()
-	var e expReader
+	var e localReader
 	defer e.reset()
 	for _, height := range []int{1076, 720, 900, 1440, 2160, 0} {
 		test := src
@@ -125,7 +125,7 @@ func TestExpeditionRealFrame(t *testing.T) {
 		}
 		im := pixels(test)
 		start := time.Now()
-		result, err := e.scan(expRequest{ctx: ctx, im: im})
+		result, err := e.scan(readRequest{ctx: ctx, im: im})
 		if err != nil || len(result.rows) != len(names) {
 			t.Errorf("%d, rows %d region %v, %v", height, len(result.rows), result.panel, err)
 			continue

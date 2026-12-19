@@ -6,16 +6,22 @@ DESCARGAS Y ACTUALIZACIONES
 
 https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest
 
-Cada vez que se inicia la app comprueba si existe una versión estable más
-reciente con el ZIP de Windows. Al pulsar «Ver en GitHub» o el aviso de nueva
-versión se abre la página del proyecto. Descarga RewardPriceDetector-Windows-x64.zip,
-cierra el lector anterior, extrae el ZIP en otra carpeta y ejecuta
-RewardPriceDetector.exe. Se conservan los ajustes de Exile Forge Ritual.
-El botón «Actualizar» del panel de precios actualiza las cotizaciones.
+Si vienes de 0.2.0 o anterior, cierra la copia antigua, descarga el ZIP
+de Windows una vez, extrae la carpeta y abre RewardPriceDetector.exe.
+Conserva ese nombre y elige una carpeta en la que puedas escribir.
+
+Desde 0.3.0 se comprueba la versión estable al iniciar. Pulsa «Actualizar app»
+o «Instalar v…» y confirma para descargar, verificar e instalar la próxima
+versión. El lector se reinicia y conserva los ajustes. Si falla el inicio
+intenta restablecer la versión anterior. La copia del programa anterior queda
+como RewardPriceDetector.exe.anterior al completar una actualización.
+Se comprueba la huella SHA-256 del ZIP publicado, sin firma digital.
+«GitHub» abre las notas. «Actualizar precios» consulta las cotizaciones.
 
 ATAJOS DE LECTURA
 
 Ctrl + Alt + R     Ritual, por iconos.
+Ctrl + Alt + T     Leer una ficha de Ritual en inglés.
 Ctrl + Alt + E     Expedición, por texto en inglés.
 Ctrl + Alt + X     Ocultar o cancelar la lectura actual.
 
@@ -38,6 +44,24 @@ Ctrl + Alt + 3 y la inferior derecha con Ctrl + Alt + 4. Incluye las runas
 y los nombres, dejando fuera el título y el marco. Pulsa Ctrl + Alt + E.
 Usa «Restablecer» en Expedición para volver al reconocimiento automático.
 El ajuste de Ritual permanece independiente.
+
+RITUAL CUANDO FALTA UN PRECIO
+
+1. Escanea el tablero con Ctrl + Alt + R. Si reconoce la cuadrícula, puedes
+   leer fichas aunque no haya identificado ningún icono.
+2. Señala el objeto. Cuando veas su ficha en inglés, pulsa Ctrl + Alt + T y
+   mantén quieto el cursor alrededor de medio segundo. También puedes pulsar
+   primero el atajo y señalar el objeto en los 12 segundos siguientes.
+3. Verás la casilla y el nombre con su referencia de poe.ninja. Si el nombre
+   no se puede confirmar, deja la ficha despejada y repite el atajo. «s/d»
+   indica que se leyó el nombre y falta una cotización válida.
+4. Repite Ctrl + Alt + T para cada ficha. Repite el escaneo del tablero si
+   pasan 90 segundos, cambias de ventana o de ofertas o pulsas Ctrl + Alt + X.
+
+Solo se lee una imagen por pulsación. Durante la espera se comprueba la
+posición del ratón. Dos lecturas locales del mismo título deben coincidir.
+Se admiten únicos, Omens y otros intercambiables del catálogo. La referencia
+por nombre no incluye el valor de las tiradas o variantes especiales.
 
 RITUAL CON POCO TRIBUTO
 
@@ -83,7 +107,7 @@ PRIMER USO DE RITUAL
 
 En «Cambiar» puedes elegir Ctrl + Alt + F8 o Ctrl + Alt + F9. En «Duración»
 puedes elegir entre 10, 18 y 30 segundos. Los nombres del catálogo aparecen
-en inglés. El reconocimiento se basa en los iconos, sin leer el título.
+en inglés. El atajo del tablero usa iconos y el de ficha lee el título.
 
 CÓMO INTERPRETAR LAS ETIQUETAS DE RITUAL
 
@@ -137,13 +161,15 @@ de sesión durante un máximo de 90 segundos. La lectura en gris no prolonga
 ese plazo. Los precios se consultan desde el mercado o su caché habitual.
 
 La app solicita ligas y categorías públicas a poe.ninja. La primera carga necesita
-internet. «Actualizar» respeta la caché de 30 minutos y las pausas del proveedor.
+internet. «Actualizar precios» respeta la caché de 30 minutos y las pausas del proveedor.
 La hora del panel corresponde a la consulta o revalidación más antigua del
 conjunto cargado, en hora local. Si falla la red, la app puede mostrar caché
 marcada durante menos de dos horas desde la consulta. Después omite el precio.
 Al iniciar, se consulta una vez la última versión pública en api.github.com.
 No se envían las capturas ni el inventario. Si GitHub no responde, el lector
-continúa funcionando. Solo se abre el navegador al pulsar el botón.
+continúa funcionando. Solo «GitHub» abre el navegador. Tras confirmar una
+actualización, la app descarga el ZIP de Windows desde GitHub y lo comprueba
+antes de ejecutar la nueva versión.
 Los ajustes y el mercado se guardan en %LOCALAPPDATA%\ExileForgeRitual.
 Para desinstalarla, cierra la aplicación y elimina ambas carpetas, la extraída
 y la de datos locales. Exile Forge Tasador se mantiene aparte.

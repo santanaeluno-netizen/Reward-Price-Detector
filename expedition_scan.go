@@ -86,7 +86,8 @@ func (v expeditionResult) counts(p Prices, now time.Time) (direct, missing, revi
 
 // One owner for the WebAssembly interpreter. A new request replaces the
 // pending frame. The window thread never waits for Tesseract.
-type expRequest struct {
+type readRequest struct {
+	tip     *tipScan
 	ctx     context.Context
 	id      uint64
 	game    uintptr
@@ -95,7 +96,9 @@ type expRequest struct {
 	im      Pixels
 	area    expBox
 }
-type expReply struct {
+type readReply struct {
+	card    *tipCard
+	grid    Grid
 	id      uint64
 	game    uintptr
 	bounds  image.Rectangle
@@ -103,16 +106,16 @@ type expReply struct {
 	result  expeditionResult
 	err     error
 }
-type expReader struct{ r *rowReader }
+type localReader struct{ r *rowReader }
 
-func (e *expReader) reset() {
+func (e *localReader) reset() {
 	if e.r != nil {
 		r := e.r
 		e.r = nil
 		r.close()
 	}
 }
-func (e *expReader) scan(job expRequest) (res expeditionResult, err error) {
+func (e *localReader) scan(job readRequest) (res expeditionResult, err error) {
 	defer func() {
 		if recover() != nil {
 			e.r = nil
@@ -140,13 +143,47 @@ func (e *expReader) scan(job expRequest) (res expeditionResult, err error) {
 	}
 	return
 }
-func runReader(jobs <-chan expRequest, answers chan<- expReply) {
-	var reader expReader
+func (e *localReader) process(job readRequest) (reply readReply) {
+	reply = readReply{id: job.id, game: job.game, bounds: job.bounds, started: job.started}
+	if job.tip == nil {
+		reply.result, reply.err = e.scan(job)
+		return
+	}
+	defer func() {
+		if recover() != nil {
+			e.r = nil
+			reply.err = errNoTip
+		}
+	}()
+	reply.card = &tipCard{}
+	reply.grid = job.tip.grid
+	if err := job.ctx.Err(); err != nil {
+		reply.err = err
+		return
+	}
+	if e.r == nil {
+		e.r, reply.err = openReader(job.ctx)
+		if reply.err != nil {
+			e.r = nil
+			return
+		}
+	}
+	var item tipResult
+	item, reply.err = e.r.readTitle(job.ctx, job.im, *job.tip)
+	if reply.err == nil {
+		*reply.card = job.tip.card(item)
+	} else if reply.err != errNoTip && job.ctx.Err() == nil {
+		e.reset()
+	}
+	return
+}
+func runReader(jobs <-chan readRequest, answers chan<- readReply) {
+	var reader localReader
 	defer reader.reset()
 	for job := range jobs {
-		result, err := reader.scan(job)
+		reply := reader.process(job)
 		job.im.Data = nil
-		reply := expReply{job.id, job.game, job.bounds, job.started, result, err}
+		job.tip = nil
 		select {
 		case answers <- reply:
 		case <-job.ctx.Done():

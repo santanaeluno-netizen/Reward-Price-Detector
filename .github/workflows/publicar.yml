@@ -39,6 +39,11 @@ jobs:
           cache: false
       - name: Probar el OCR y el paquete en Windows x64
         run: python scripts/build.py
+      - name: Probar la actualización y la recuperación en Windows
+        shell: pwsh
+        run: |
+          $env:RPD_UPGRADE_TEST = '1'
+          go test -buildvcs=false -count=1 -v -run '^TestWindowsInPlace$' .
       - name: Abrir y cerrar la aplicación del ZIP
         shell: pwsh
         run: |
