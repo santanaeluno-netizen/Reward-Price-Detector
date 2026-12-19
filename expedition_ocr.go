@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/danlock/gogosseract"
+	scale "golang.org/x/image/draw"
 )
 
 //go:embed eng.traineddata
@@ -34,12 +35,22 @@ func openReader(ctx context.Context) (*rowReader, error) {
 	return &rowReader{engine}, nil
 }
 func (r *rowReader) close() { _ = r.engine.Close(context.Background()) }
-func (r *rowReader) read(ctx context.Context, im Pixels, b expBand, height int) (string, error) {
+func (r *rowReader) read(ctx context.Context, im Pixels, b expBand, height int, smooth bool) (string, error) {
 	if b.box.Empty() || b.box.Dy() < 6 || b.box.Dx() > 45*b.box.Dy() || height < 18 || height > 96 {
 		return "", errors.New("invalid text rectangle")
 	}
 	if err := ctx.Err(); err != nil {
 		return "", err
+	}
+	// The stack multiplier is often only a few pixels across. Preserve
+	// the complete outlines before scaling; nearest-neighbour sampling
+	// alone can turn "2x" into "Ix" or "ax" at small window sizes.
+	if smooth {
+		b.box = b.box.Inset(-max(1, b.box.Dy()/16)).Intersect(image.Rect(0, 0, im.Width, im.Height))
+		src := im.ocrCrop(b, b.box.Dy())
+		dst := image.NewGray(image.Rect(0, 0, ir(float64(src.Bounds().Dx())*float64(height)/float64(b.box.Dy())), 2*height))
+		scale.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), scale.Src, nil)
+		return r.recognize(ctx, dst)
 	}
 	return r.recognize(ctx, im.ocrCrop(b, height))
 }

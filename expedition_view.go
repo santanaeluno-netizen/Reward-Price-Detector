@@ -53,8 +53,12 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 		c.text(x+pad, hy+u(43), u(13), textC, true, s.League, pw-2*pad, 'l')
 		priced, missing, review := v.counts(p, now)
 		line := fmt.Sprintf("%d con precio   ·   %d sin datos   ·   %d por revisar", priced, missing, review)
-		if p.Loaded == 0 {
-			line = "Sin datos de mercado disponibles"
+		if p.Loading && missing > 0 {
+			line = fmt.Sprintf("%d con precio   ·   Cargando cotizaciones…", priced)
+		} else if p.Loaded == 0 {
+			line = "Sin datos de mercado. Revisa la conexión."
+		} else if review > 0 && priced == 0 {
+			line = "Revisa el área con Ctrl + Alt + 3 y 4"
 		}
 		c.text(x+pad, hy+u(61), u(12), subC, false, line, pw-2*pad, 'l')
 	}
@@ -93,7 +97,11 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	foot := last + rh/2 + u(9)
 	if foot+u(31) <= h && (hy < first || hy >= h) {
 		c.round(x, foot, pw, u(31), u(5), ink, 242)
-		c.text(x+pw/2, foot+u(20), u(12), subC, false, expCombos[s.ExpHot]+"   Repetir     ·     Ctrl + Alt + X   Ocultar", pw-2*pad, 'c')
+		hint, tint := expCombos[s.ExpHot]+"   Repetir     ·     Ctrl + Alt + X   Ocultar", subC
+		if s.ExpArea == (expBox{}) {
+			hint, tint = "Calibra la lista con Ctrl + Alt + 3 y 4", goldC
+		}
+		c.text(x+pw/2, foot+u(20), u(12), tint, false, hint, pw-2*pad, 'c')
 	}
 	return c.m
 }

@@ -18,7 +18,7 @@ func cleanReward(raw string) string {
 var stackPattern = regexp.MustCompile(`^([0-9]{1,5}|[iIlL])\s*[xX×]\s*(.+)$`)
 var levelPattern = regexp.MustCompile(`^skill level ([1-9]|1[0-9]|20) (.+)$`)
 var gemPattern = regexp.MustCompile(`^(uncut (?:skill|spirit|support) gem|thaumaturgic flux) level ([1-9]|1[0-9]|20)$`)
-var unknownAmount = regexp.MustCompile(`^[0-9]+(?:[xX×]|\s)`)
+var unknownAmount = regexp.MustCompile(`^(?:[0-9]+(?:[xX×]|\s)|[[:alpha:]]?[xX×]\s+|[0-9]+[[:alpha:]]\s+)`)
 
 type expReward struct {
 	Text, Key, Skill, Label string
@@ -132,6 +132,12 @@ func rewardPrice(v expReward, p Prices, now time.Time) expPrice {
 	}
 	q := exactReward(v, p)
 	if !q.valid(now) || q.Range {
+		if p.Loading && !q.valid(now) {
+			return expPrice{Total: "…", Detail: "Cargando precios de poe.ninja"}
+		}
+		if p.Loaded == 0 && !q.valid(now) {
+			return expPrice{Total: "s/d", Detail: "Sin datos de mercado"}
+		}
 		if v.Skill != "" {
 			return expPrice{Total: "s/d", Detail: "Sin precio para esta gema y nivel"}
 		}

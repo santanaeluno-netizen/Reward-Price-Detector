@@ -143,6 +143,7 @@ func (a *desktop) refresh() {
 		return
 	}
 	a.st.Busy = true
+	a.prices.Loading = true
 	id := a.cfg.League
 	a.redraw()
 	ctx, cancel := context.WithTimeout(context.Background(), 95*time.Second)
@@ -230,6 +231,7 @@ func (a *desktop) tick() {
 	case p := <-a.partial:
 		if a.st.Busy && a.cfg.League == p.League && p.Loaded > a.prices.Loaded {
 			a.prices = p
+			a.expStatus(time.Now())
 			a.redraw()
 			if !a.visible.until.IsZero() {
 				a.showOverlay()
@@ -309,7 +311,7 @@ func (a *desktop) hot(id int) {
 			a.expCal = true
 			a.start = pos
 			a.calWindow = h
-			a.notice(h, b, "Ahora marca la esquina inferior derecha de la lista con Ctrl + Alt + 4.")
+			a.notice(h, b, "Ctrl + Alt + 4 en la esquina inferior derecha, después del último nombre.")
 		} else if !a.expCal || h != a.calWindow {
 			a.notice(h, b, "Primero marca la esquina superior izquierda de la lista con Ctrl + Alt + 3.")
 		} else {
@@ -321,7 +323,7 @@ func (a *desktop) hot(id int) {
 			a.cfg.ExpArea = area
 			a.calWindow = 0
 			a.save()
-			a.notice(h, b, "Lista de Expedición guardada. Pulsa "+expCombos[a.cfg.ExpHot]+".")
+			a.notice(h, b, "Expedición calibrada. Aparta el cursor y pulsa "+expCombos[a.cfg.ExpHot]+".")
 			a.redraw()
 		}
 		return
@@ -347,7 +349,7 @@ func (a *desktop) hot(id int) {
 			a.cfg.ScreenH = b.Dy()
 			a.save()
 			a.calWindow = 0
-			a.notice(h, b, "Cuadrícula guardada. Para leerla, pulsa "+combos[a.cfg.Hot]+".")
+			a.notice(h, b, "Ritual calibrado. Aparta el cursor y pulsa "+combos[a.cfg.Hot]+".")
 			a.redraw()
 		}
 		return
@@ -384,7 +386,7 @@ func (a *desktop) hot(id int) {
 		a.previous = boardContext{}
 		a.notice(h, b, "No vi el tablero. Abre Ritual o marca las esquinas con Ctrl + Alt + 1 y 2.")
 		a.st.Message = "No se detectó el tablero de Ritual."
-		a.st.Last = "Usa Ajustar para calibrar el área del juego."
+		a.st.Last = "Pulsa Calibrar para ver cómo marcar las esquinas."
 		a.st.Warn = true
 		a.redraw()
 		return
@@ -435,7 +437,7 @@ func (a *desktop) click(x, y int) {
 		if a.cfg.ExpArea != (expBox{}) {
 			a.cfg.ExpArea = expBox{}
 		} else {
-			alert("En el juego, abre Runeshape Combinations en inglés.\n\n1. En la esquina superior izquierda de la lista, pulsa Ctrl + Alt + 3.\n\n2. En la esquina inferior derecha de la última fila, pulsa Ctrl + Alt + 4.\n\nIncluye las runas y los nombres. Deja el título fuera. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
+			alert("Antes de escanear, calibra Expedición con la lista abierta en inglés.\n\n1. Coloca el cursor justo antes de la primera runa, en la esquina superior izquierda de la primera fila, y pulsa Ctrl + Alt + 3.\n\n2. Marca el borde inferior derecho de la última fila con Ctrl + Alt + 4. Incluye todas las letras y el margen claro a la derecha.\n\nDeja fuera el título y el marco. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
 			return
 		}
 	case in(364, 172, 231, 31):
@@ -467,7 +469,7 @@ func (a *desktop) click(x, y int) {
 			a.cfg.ScreenH = 0
 			a.cfg.ScreenW = 0
 		} else {
-			alert("En el juego, abre los favores de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
+			alert("Antes de escanear, calibra el tablero de favores de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
 			return
 		}
 	case in(439, 491, 155, 41):

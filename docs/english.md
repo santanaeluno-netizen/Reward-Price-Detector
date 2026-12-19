@@ -4,9 +4,10 @@ Developed by **Santana** for the Path of Exile 2 community. Free, portable and u
 
 1. Download [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip). Extract it and open **RewardPriceDetector.exe**.
 2. Select your league and wait for **Precios listos**. Minimize the app. Use windowed or borderless mode.
-3. Open Ritual Favours. Move your mouse away from the rewards and press **Ctrl + Alt + R**. Press it again after a reroll.
-4. If possible, scan the board in color before spending Tribute. A second scan of the same board within 90 seconds can use the earlier colors to distinguish some dim Omens. The **~** marker identifies those prices. **Ctrl + Alt + X** clears the overlay and the saved hint.
-5. To calibrate, hover over the top left and bottom right grid corners and press **Ctrl + Alt + 1** and **Ctrl + Alt + 2** respectively. **Restablecer** restores automatic detection.
+3. **Calibrate each mechanic before the first scan.** Click **Calibrar** for help. In the game, use **Ctrl + Alt + 1** then **Ctrl + Alt + 2** for the upper-left and lower-right corners of the Ritual grid. Use **Ctrl + Alt + 3** then **Ctrl + Alt + 4** for Expedition. Include the first rune, the final row and the light margin after the last letter. Both regions are saved separately. Repeat these shortcuts after moving the panel or changing resolution.
+4. Open Ritual Favours. Move your mouse away from the rewards and press **Ctrl + Alt + R**. Press it again after a reroll.
+5. If possible, scan the board in color before spending Tribute. A second scan of the same board within 90 seconds can use the earlier colors to distinguish some dim Omens. The **~** marker identifies those prices. **Ctrl + Alt + X** clears the overlay and the saved hint.
+6. **Restablecer** restores automatic detection.
 
 ## Check a missing Ritual item
 
@@ -16,7 +17,7 @@ Press **Ctrl + Alt + T** again for another tooltip. Repeat the board scan after 
 
 ## Expedition
 
-Keep the Runeshape Combinations list visible in English. Move your cursor away and press **Ctrl + Alt + E** after each change. Read the item name, stack total and unit price beside the corresponding row. For manual calibration, point at the top left of the list and press **Ctrl + Alt + 3**, then point at the lower right and press **Ctrl + Alt + 4**. Include runes and names, excluding the title. Calibration is independent of Ritual.
+Keep the Runeshape Combinations list visible in English. Move your cursor away and press **Ctrl + Alt + E** after each change. Read the item name, stack total and unit price beside the corresponding row. For manual calibration, point at the top left of the list and press **Ctrl + Alt + 3**, then point at the lower right and press **Ctrl + Alt + 4**. Include runes and names, excluding the title. The detector corrects small right-edge errors in the same screenshot and requires two matching readings, including stack size. A **…** indicates that the market feed is still loading.
 
 Named skills require the exact name and level from the same league. poe.ninja lacks individual prices for many Expedition gems. The app shows **s/d** in that case. Prices for uncut gems and upgrade materials are never substituted. The English OCR engine runs locally and is included in the executable.
 

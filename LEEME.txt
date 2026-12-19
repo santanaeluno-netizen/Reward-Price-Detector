@@ -18,6 +18,21 @@ como RewardPriceDetector.exe.anterior al completar una actualización.
 Se comprueba la huella SHA-256 del ZIP publicado, sin firma digital.
 «GitHub» abre las notas. «Actualizar precios» consulta las cotizaciones.
 
+CALIBRA ANTES DEL PRIMER ESCANEO
+
+Pulsa «Calibrar» en la mecánica que vas a usar. Marca las esquinas con el
+cursor dentro del juego, sin hacer clic. Usa la fila superior del teclado.
+
+Expedición     Ctrl + Alt + 3 antes de la primera runa de la primera fila.
+               Ctrl + Alt + 4 debajo del último nombre. Incluye el margen
+               claro a la derecha de las letras. Deja el marco fuera.
+Ritual         Ctrl + Alt + 1 en la esquina superior izquierda del tablero.
+               Ctrl + Alt + 2 en la esquina inferior derecha del tablero.
+
+Aparta el cursor y pulsa el atajo de lectura. Si el panel cambia de posición
+o resolución o se cortan los nombres, repite las dos esquinas. El programa
+guarda ambas áreas por separado. «Restablecer» recupera la detección automática.
+
 ATAJOS DE LECTURA
 
 Ctrl + Alt + R     Ritual, por iconos.
@@ -32,7 +47,9 @@ Aparta el cursor y pulsa Ctrl + Alt + E. El lector muestra una etiqueta junto
 a cada fila. Repite el atajo después de colocar otra runa. Puedes cambiarlo
 a Ctrl + Alt + F6 o Ctrl + Alt + F7 con «Cambiar» en Expedición.
 
-Las pilas muestran el total y el valor unitario. Las habilidades requieren
+El lector comprueba el final del texto y ajusta pequeños errores en el
+margen derecho sin tomar otra captura. «…» indica que se están cargando
+los precios. Las pilas muestran el total y el valor unitario. Las habilidades requieren
 el mismo nombre y nivel que se leen en pantalla. Los soportes se buscan por
 su nombre. poe.ninja no ofrece precios individuales de muchas habilidades
 de Expedición. En ese caso verás «s/d». No se les asigna el precio de una

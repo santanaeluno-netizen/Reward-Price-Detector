@@ -1,22 +1,21 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-[Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.0/RewardPriceDetector-Windows-x64.zip)
+**Si ya tienes 0.3.0**, pulsa **Actualizar app** o **Instalar v0.3.1** y confirma. La aplicación se reiniciará conservando tus ajustes.
 
-Si usabas la versión 0.2.0 o una anterior, cierra el lector, extrae el ZIP en una carpeta con permiso de escritura y abre **RewardPriceDetector.exe**. Se conservan los ajustes. El ejecutable se distribuye sin firma digital.
+**Primera instalación** · [Descargar RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.1/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y ejecuta **RewardPriceDetector.exe**. Windows puede advertir que se distribuye sin firma digital. El ZIP con el nombre antiguo tiene el mismo contenido.
 
-**Ritual por nombre.** Si falta una etiqueta, señala el objeto y pulsa **Ctrl + Alt + T** con su ficha en inglés visible. Mantén el cursor quieto alrededor de medio segundo. Verás la casilla, el nombre y la cotización de poe.ninja si está disponible. Repite el atajo para cada objeto. Vuelve a escanear el tablero si cambias de ofertas, cambias de ventana, ocultas el panel con el atajo o pasan 90 segundos.
+## Expedición
 
-**Actualizaciones desde la app.** Para las siguientes versiones pulsa **Actualizar app** o **Instalar v…** y confirma la descarga. La aplicación verifica el paquete, conserva una copia del ejecutable anterior y se reinicia. **Actualizar precios** sigue dedicado a las cotizaciones.
+Corregimos el recorte que dejaba nombres incompletos como «Mystic All» y la lectura de pilas como «2x Runic Alloy». El lector vuelve a comprobar las letras y la cantidad en la misma captura. La aplicación distingue la carga de precios de una cotización ausente.
 
-| Atajo | Acción |
-|---|---|
-| **Ctrl + Alt + R** | Leer los únicos y Omens de Ritual |
-| **Ctrl + Alt + T** | Leer una ficha tras escanear el tablero de Ritual |
-| **Ctrl + Alt + E** | Leer Runeshape Combinations en inglés |
-| **Ctrl + Alt + X** | Ocultar o cancelar |
+## Calibra antes de escanear
 
-Expedición muestra el total de la pila y el precio unitario de poe.ninja. Para las habilidades se exige nombre y nivel exactos. Muchas gemas de Expedición carecen de cotización individual en poe.ninja. Aparecen como **s/d**. El precio de una gema sin tallar nunca sustituye al de una habilidad.
+1. Abre la lista de Expedición en inglés. Marca la esquina superior izquierda de la primera fila, antes de las runas, con **Ctrl + Alt + 3**.
+2. Marca la esquina inferior derecha de la última fila con **Ctrl + Alt + 4**. Incluye el margen claro que sigue a la última letra, sin el marco de madera.
+3. Aparta el cursor y pulsa **Ctrl + Alt + E**. Comprueba la liga y espera a que los precios terminen de cargar.
 
-Descarga solo un ZIP de Windows. El archivo que empieza por RitualPriceDetector es una copia idéntica para los enlaces antiguos. Los dos archivos «Source code» son para desarrollo.
+En Ritual marca la primera y la última esquina del tablero con **Ctrl + Alt + 1** y **Ctrl + Alt + 2**. Usa **Ctrl + Alt + R** para escanearlo y **Ctrl + Alt + T** para comprobar una ficha en inglés.
+
+Las referencias proceden de poe.ninja y dependen de la liga. Las gemas requieren el mismo nombre y nivel. Si no existe una referencia exacta aparece **s/d**.
 
 [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

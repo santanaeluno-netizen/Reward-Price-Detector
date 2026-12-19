@@ -23,9 +23,13 @@ func agree(a, b expReward) bool {
 	return !a.Review && !b.Review && a.Key != "" && a.Key == b.Key && a.Count == b.Count && a.Level == b.Level && a.HasCount == b.HasCount
 }
 func (r *rowReader) vote(ctx context.Context, im Pixels, band expBand) (expReward, error) {
-	var seen [3]expReward
-	for i, size := range []int{48, 60, 72} {
-		text, err := r.read(ctx, im, band, size)
+	passes := [...]struct {
+		height int
+		smooth bool
+	}{{40, true}, {56, true}, {48, false}, {60, false}, {72, false}}
+	var seen [len(passes)]expReward
+	for i, pass := range passes {
+		text, err := r.read(ctx, im, band, pass.height, pass.smooth)
 		if err != nil {
 			return expReward{Review: true}, err
 		}

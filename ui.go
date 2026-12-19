@@ -197,17 +197,25 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.t(607, 42, 22, subC, false, "×")
 	c.box(0, 70, homeW, 1, raised)
 	c.t(30, 111, 25, textC, true, "Recompensas de Path of Exile 2")
-	c.t(30, 137, 14, subC, false, "Tras leer el tablero, señala un objeto y pulsa Ctrl + Alt + T para leer su ficha.")
+	hint := "Antes del primer escaneo, calibra el área de cada mecánica."
+	hintColor := goldC
+	if s.Grid.Step > 0 && s.ExpArea != (expBox{}) {
+		hint = "Áreas guardadas. Si mueves un panel o cambias la resolución, vuelve a calibrar."
+		hintColor = subC
+	}
+	c.text(30, 137, 14, hintColor, true, hint, 584, 'l')
 	drawMode := func(y int, title, desc, key string, manual, blocked bool) {
 		c.round(30, y, 584, 103, 10, body, 255)
 		c.t(50, y+31, 17, textC, true, title)
 		c.text(50, y+54, 13, subC, false, desc, 295, 'l')
-		area, action := "Área automática", "Ajustar"
-		if manual {
-			area = "Área guardada"
-			action = "Restablecer"
+		keys := "Ctrl + Alt + 1 y 2"
+		if title == "Expedición" {
+			keys = "Ctrl + Alt + 3 y 4"
 		}
-		tint := mintC
+		area, action, tint := "Sin calibrar  ·  "+keys, "Calibrar", goldC
+		if manual {
+			area, action, tint = "Calibrada  ·  "+keys, "Restablecer", mintC
+		}
 		if blocked {
 			area = "Atajo ocupado"
 			tint = redC
@@ -304,6 +312,8 @@ func results(hits []Hit, p Prices, now time.Time) []Entry {
 			} else if q.Div >= 1 {
 				a.Color = goldC
 			}
+		} else if p.Loading {
+			a.Short, a.Label = "…", "Cargando…"
 		}
 		if a.FromColor && a.Q.Exchange {
 			a.Label = "~" + a.Label
@@ -320,7 +330,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 	u := func(x int) int { return ir(float64(x) * k) }
 	if info != "" || !g.valid(w, h) || len(list) == 0 {
 		if info == "" {
-			info = "Pulsa Ctrl + Alt + T y señala un objeto para leer su nombre."
+			info = "Calibra con Ctrl + Alt + 1 y 2 o lee una ficha con Ctrl + Alt + T."
 		}
 		tw := min(w-24, u(650))
 		th := u(84)
@@ -386,7 +396,9 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 	if !p.Oldest.IsZero() {
 		source += "  ·  " + p.Oldest.Local().Format("15:04")
 	}
-	if p.Loaded == 0 {
+	if p.Loaded == 0 && p.Loading {
+		source = "Cargando precios…"
+	} else if p.Loaded == 0 {
 		source = "Sin cotización"
 	} else if p.Stale {
 		source += "  ·  caché"

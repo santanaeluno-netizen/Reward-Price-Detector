@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.1 · Reward Price Detector
+
+- Expedición revisa el margen después de la última letra y corrige pequeños errores de selección al leer nombres con el mismo final, como las aleaciones.
+- Se mejoró el reconocimiento de cantidades pequeñas. Los multiplicadores dudosos quedan pendientes de revisión.
+- La ventana principal muestra una nota antes del primer escaneo y los atajos de calibración de ambas mecánicas.
+- Las cotizaciones que todavía se están cargando se distinguen de los nombres sin referencia disponible.
+
 ## 0.3.0 · Reward Price Detector
 
 - Ctrl + Alt + T lee el nombre de una ficha de Ritual en inglés tras escanear el tablero. Funciona también si ningún icono recibió una etiqueta.

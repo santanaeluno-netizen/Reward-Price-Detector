@@ -79,7 +79,7 @@ type Prices struct {
 	Rewards                map[string]Quote
 	Loaded, Cached, Failed int
 	Oldest                 time.Time
-	Stale                  bool
+	Stale, Loading         bool
 }
 type CachedPage struct {
 	League, Category, ETag string
@@ -422,6 +422,7 @@ func (n *Network) loadWithProgress(ctx context.Context, id string, progress func
 	for i, t := range types {
 		if progress != nil && (i == 6 || i == 14) && p.Loaded > 0 {
 			snapshot := p
+			snapshot.Loading = true
 			snapshot.Rewards = maps.Clone(p.Rewards)
 			snapshot.Found = maps.Clone(p.Found)
 			progress(snapshot)

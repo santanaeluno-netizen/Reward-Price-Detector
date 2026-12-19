@@ -54,7 +54,7 @@ func (a *desktop) receiveRead(v readReply) {
 		a.notice(v.game, v.bounds, msg)
 		a.st.Message = "No se pudo leer la lista de Expedición."
 		a.st.Warn = true
-		a.st.Last = "Comprueba el idioma y ajusta el área de Expedición."
+		a.st.Last = "Usa el juego en inglés y calibra con Ctrl + Alt + 3 y 4."
 		a.redraw()
 		return
 	}
@@ -71,5 +71,8 @@ func (a *desktop) expStatus(now time.Time) {
 	if v := a.visible.exp; v != nil {
 		ok, missing, rev := v.counts(a.prices, now)
 		a.st.Message = fmt.Sprintf("Expedición · %d con precio · %d s/d · %d por revisar", ok, missing, rev)
+		if a.prices.Loading && missing > 0 {
+			a.st.Message = "Expedición · Cargando precios de poe.ninja…"
+		}
 	}
 }

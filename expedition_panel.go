@@ -197,6 +197,30 @@ func (im Pixels) findBands(b image.Rectangle) []expBand {
 	}
 	return bands
 }
+
+// A common suffix (for example, Alloy) aligns even when every row is
+// clipped in the same place. Verify the empty margin beyond the last glyph
+// using pixels from this same frame, including immediately outside the ROI.
+func (im Pixels) clearRight(row expBand, width int) bool {
+	px := func(n int) int { return max(1, ir(float64(n*width)/538)) }
+	end := row.box.Max.X - px(4)
+	if end+px(9) > im.Width {
+		return false
+	}
+	for x := end; x < end+px(9); x++ {
+		n := 0
+		for y := row.box.Min.Y + px(2); y < row.box.Max.Y-px(2); y++ {
+			if im.grey(x, y)*100 < row.paper*47 {
+				n++
+			}
+		}
+		if n >= px(1) {
+			return false
+		}
+	}
+	return true
+}
+
 func (im Pixels) expedition(area expBox) expList {
 	manual := area.rect(im.Width, im.Height)
 	panels := []image.Rectangle{manual}
@@ -206,12 +230,13 @@ func (im Pixels) expedition(area expBox) expList {
 	bestScore := -1
 	var best expList
 	for _, p := range panels {
-		// The outer wood border may merge with the parchment at lower
-		// resolutions. Rank possible right edges by shared label endings.
-		for _, inset := range []float64{0, .065, .025, .045, .085, -.015, .11} {
+		// Probe both sides of the selected right edge. A broad selection
+		// may include the frame; a tight one may end inside the final word.
+		// Leave the vertical limits and the left edge under user control.
+		for offset := -13; offset <= 9; offset++ {
 			r := p
-			r.Max.X -= ir(float64(p.Dx()) * inset)
-			if r.Max.X > im.Width || (!manual.Empty() && inset < 0) {
+			r.Max.X += ir(float64(p.Dx()*offset) / 100)
+			if r.Max.X > im.Width {
 				continue
 			}
 			rows := im.findBands(r)
@@ -224,19 +249,19 @@ func (im Pixels) expedition(area expBox) expList {
 			}
 			sort.Ints(ends)
 			median := ends[len(ends)/2]
-			close := rows[:0]
+			aligned := rows[:0]
 			for _, row := range rows {
-				if math.Abs(float64(row.box.Max.X-median)) <= float64(r.Dx())*.012 {
-					close = append(close, row)
+				if math.Abs(float64(row.box.Max.X-median)) <= float64(r.Dx())*.012 && im.clearRight(row, r.Dx()) {
+					aligned = append(aligned, row)
 				}
 			}
-			score := len(close)*10 - (len(rows)-len(close))*3
+			if len(aligned) == 0 || len(aligned)*2 < len(rows) {
+				continue
+			}
+			score := len(aligned)*100 - (len(rows)-len(aligned))*10 - max(offset, -offset)
 			if score > bestScore {
 				bestScore = score
-				best = expList{r, close}
-			}
-			if len(close) >= 8 && len(close) == len(rows) {
-				break
+				best = expList{r, aligned}
 			}
 		}
 	}

@@ -17,7 +17,15 @@
 1. Descarga **RewardPriceDetector-Windows-x64.zip** desde la última versión. Extrae la carpeta completa y ejecuta **RewardPriceDetector.exe**. El ejecutable es portátil y se distribuye sin firma digital.
 2. Verifica la liga, espera a que aparezca «Precios listos» y minimiza la ventana.
 3. Juega en ventana o sin bordes. Abre el panel de recompensas y aparta el cursor. Mantén el juego en primer plano.
-4. Elige el atajo de la mecánica que tienes abierta. No necesitas cambiar de perfil.
+4. **Calibra el área antes del primer escaneo de cada mecánica.** Pulsa «Calibrar» para ver las instrucciones. Si cambias el tamaño del juego, mueves el panel o se cortan los nombres, vuelve a marcar las dos esquinas. Los ajustes de cada mecánica se guardan por separado.
+5. Aparta el cursor y usa el atajo que corresponda. Puedes seguir usando la detección automática sin guardar un área.
+
+| Área | Esquina superior izquierda | Esquina inferior derecha |
+|---|---|---|
+| Expedición | **Ctrl + Alt + 3** antes de la primera runa | **Ctrl + Alt + 4** debajo del último nombre, incluido el margen claro a la derecha |
+| Ritual | **Ctrl + Alt + 1** en la primera casilla | **Ctrl + Alt + 2** en la última casilla |
+
+Puedes repetir la calibración directamente con estos atajos aunque el área ya esté guardada. Usa los números de la fila superior del teclado.
 
 | Atajo | Acción |
 |---|---|
@@ -40,13 +48,13 @@ El lector coteja el encabezado de la ficha con nombres en inglés de únicos, Om
 
 ## Expedición
 
-Pulsa **Ctrl + Alt + E** con la lista visible. Junto a cada fila verás el nombre leído y su valor, cuando esté disponible. En las pilas se muestra el total y el importe por unidad. El lector compara dos lecturas de la misma imagen y hace una tercera cuando discrepan.
+Pulsa **Ctrl + Alt + E** con la lista visible. Junto a cada fila verás el nombre leído y su valor, cuando esté disponible. En las pilas se muestra el total y el importe por unidad. El lector comprueba que los nombres terminen en un margen libre. Si la selección quedó unos píxeles corta o demasiado ancha, busca el borde de la lista en la misma imagen. Solo acepta un resultado cuando al menos dos lecturas coinciden en el nombre, la cantidad y el nivel.
 
 Para una habilidad como *Repulsion* de nivel 20 se exige una cotización de *Repulsion* del mismo nivel en la liga elegida. Las gemas sin tallar y los materiales de mejora tienen su propia identidad. **No se utilizan como sustitutos.** Los soportes se buscan por el nombre del soporte.
 
-En los datos de [economía de PoE 2 de poe.ninja](https://poe.ninja/docs/api) faltan cotizaciones individuales de muchas habilidades de Expedición. **s/d** significa que falta una cotización exacta y vigente. **?** indica que debes comprobar la lectura. Ninguna de esas marcas significa precio cero.
+En los datos de [economía de PoE 2 de poe.ninja](https://poe.ninja/docs/api) faltan cotizaciones individuales de muchas habilidades de Expedición. **…** indica que siguen cargándose los precios. **s/d** significa que falta una cotización exacta y vigente. **?** indica que debes comprobar la lectura. Ninguna de esas marcas significa precio cero.
 
-Si el lector no encuentra el panel, coloca el puntero en la esquina superior izquierda de la lista y pulsa **Ctrl + Alt + 3**. Haz lo mismo en la esquina inferior derecha con **Ctrl + Alt + 4**. Incluye las runas y los nombres, sin el encabezado. Aparta el cursor y repite el atajo de Expedición. «Restablecer» reactiva la detección automática solo para esa mecánica.
+Para calibrar, coloca el puntero en la esquina superior izquierda de la lista y pulsa **Ctrl + Alt + 3**. Haz lo mismo en la esquina inferior derecha con **Ctrl + Alt + 4**. Incluye las runas, los nombres completos y el pequeño margen claro a su derecha. Deja fuera el encabezado y el marco de madera. Aparta el cursor y repite el atajo de Expedición. «Restablecer» reactiva la detección automática solo para esa mecánica.
 
 ## Ritual con poco tributo
 
