@@ -152,7 +152,7 @@ func (im Pixels) findBands(b image.Rectangle) []expBand {
 			}
 			i++
 		}
-		if stop-start+1 < px(7) || stop-start+1 > px(22) {
+		if stop-start+1 < px(7) || stop-start+1 > px(25) {
 			continue
 		}
 		center := b.Min.Y + (start+stop)/2
@@ -183,7 +183,10 @@ func (im Pixels) findBands(b image.Rectangle) []expBand {
 		if end-first < px(50) || end < b.Max.X-px(37) || first < b.Min.X+px(10) {
 			continue
 		}
-		box := image.Rect(first-px(2), center-px(12), end+px(4), center+px(12)).Intersect(b)
+		// Descenders and the last pixels of a high-resolution
+		// italic glyph can extend past the usual 24-pixel band.
+		halfHeight := max(px(12), (stop-start+2)/2)
+		box := image.Rect(first-px(2), center-halfHeight, end+px(4), center+halfHeight).Intersect(b)
 		if box.Dy() < px(19) {
 			continue
 		}
@@ -201,13 +204,14 @@ func (im Pixels) findBands(b image.Rectangle) []expBand {
 // A common suffix (for example, Alloy) aligns even when every row is
 // clipped in the same place. Verify the empty margin beyond the last glyph
 // using pixels from this same frame, including immediately outside the ROI.
-func (im Pixels) clearRight(row expBand, width int) bool {
+func (im Pixels) clearRight(row expBand, width int) bool { return im.clearGap(row, width, 9) }
+func (im Pixels) clearGap(row expBand, width, gap int) bool {
 	px := func(n int) int { return max(1, ir(float64(n*width)/538)) }
 	end := row.box.Max.X - px(4)
-	if end+px(9) > im.Width {
+	if end+px(gap) > im.Width {
 		return false
 	}
-	for x := end; x < end+px(9); x++ {
+	for x := end; x < end+px(gap); x++ {
 		n := 0
 		for y := row.box.Min.Y + px(2); y < row.box.Max.Y-px(2); y++ {
 			if im.grey(x, y)*100 < row.paper*47 {
@@ -219,6 +223,51 @@ func (im Pixels) clearRight(row expBand, width int) bool {
 		}
 	}
 	return true
+}
+
+// The bevel can start less than a letter away, particularly on rows with
+// a scroll bar. Look for a strip of bright paper followed by a persistent
+// vertical shadow. Ink alone cannot qualify as a panel boundary.
+func (im Pixels) bevel(row expBand, width int) bool {
+	px := func(n int) int { return max(1, ir(float64(width*n)/538)) }
+	end := row.box.Max.X - px(4)
+	if end+px(12) > im.Width {
+		return false
+	}
+	mid := (row.box.Min.Y + row.box.Max.Y) / 2
+	high, low := 0, 255
+	for x := end; x < end+px(12); x++ {
+		n := 0
+		for y := mid - px(9); y < mid+px(9); y++ {
+			n += im.grey(x, y)
+		}
+		mean := n / (2 * px(9))
+		if x < end+px(4) {
+			high = max(high, mean)
+		}
+		if x >= end+px(6) && mean < low {
+			// A neighboring letter can be dark through the middle of a
+			// word. Check the same column above and below the strokes.
+			outer := 0
+			for dy := px(11); dy < px(16); dy++ {
+				outer += im.grey(x, mid-dy) + im.grey(x, mid+dy)
+			}
+			if outer*100 < row.paper*85*2*(px(16)-px(11)) {
+				low = mean
+			}
+		}
+	}
+	return high*100 >= row.paper*83 && low*100 <= high*76
+}
+
+func (im Pixels) panelBevel(p expList) bool {
+	n := 0
+	for _, b := range p.bands {
+		if im.bevel(b, p.box.Dx()) {
+			n++
+		}
+	}
+	return n*2 > len(p.bands)
 }
 
 // A first scan may have been calibrated with just a few rewards. The
@@ -282,6 +331,17 @@ func (im Pixels) expedition(area expBox) expList {
 		full := im.expPanelRows(panels)
 		// Auto mode can compare disjoint panels. A one-row false positive
 		// on the map must not anchor the next pass to the wrong position.
+		// With equal coverage, a visible paper edge outweighs a longer
+		// crop. The latter may contain the frame or scroll bar.
+		if len(full.bands) > 0 && len(full.bands) == len(best.bands) {
+			edge := im.panelBevel(full)
+			if edge != im.panelBevel(best) {
+				if edge {
+					best = full
+				}
+				continue
+			}
+		}
 		if manual.Empty() && len(full.bands) > len(best.bands) || full.extends(best) {
 			best = full
 		}
@@ -312,9 +372,16 @@ func (im Pixels) expPanelRows(panels []image.Rectangle) expList {
 			}
 			sort.Ints(ends)
 			median := ends[len(ends)/2]
+			// Use a smaller gutter only if most aligned rows show
+			// the bevel. Still reject cuts through letters in every row.
+			edge := im.panelBevel(expList{r, rows})
+			gap := 9
+			if edge {
+				gap = 5
+			}
 			aligned := rows[:0]
 			for _, row := range rows {
-				if math.Abs(float64(row.box.Max.X-median)) <= float64(r.Dx())*.012 && im.clearRight(row, r.Dx()) {
+				if math.Abs(float64(row.box.Max.X-median)) <= float64(r.Dx())*.012 && im.clearGap(row, r.Dx(), gap) {
 					aligned = append(aligned, row)
 				}
 			}
@@ -322,6 +389,9 @@ func (im Pixels) expPanelRows(panels []image.Rectangle) expList {
 				continue
 			}
 			score := len(aligned)*100 - (len(rows)-len(aligned))*10 - max(offset, -offset)
+			if edge {
+				score += 24
+			}
 			if score > bestScore {
 				bestScore = score
 				best = expList{r, aligned}

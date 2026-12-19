@@ -52,6 +52,8 @@ Pulsa **Ctrl + Alt + E** con la lista visible. Junto a cada fila verás el nombr
 
 En mapas de tonos marrones el lector prueba dos niveles de brillo en la misma imagen. Si la lista crece por arriba o por abajo, busca las filas nuevas en el mismo pergamino sin cambiar el área guardada.
 
+En filas con muchas runas el nombre puede aparecer debajo de los símbolos. Incluye ambas líneas al calibrar. Para *Skill: Skyfall* o *Uncut Support Gem* sin nivel visible, el panel indica por qué falta una valoración. *5x Random Currency* y *Verisium Pile* también tienen avisos propios. [Pruebas de lectura y cobertura de mercado](docs/auditoria-expedicion-0.3.3.md).
+
 **Únicos aleatorios.** Para *Unique Helmet*, *Unique Boots*, *Unique Body Armour* y las demás categorías, **Máx.** muestra el nombre y el precio más alto entre las referencias del catálogo. **Sin confirmar** identifica una alternativa de mayor precio cuya obtención es dudosa. Las recetas *Rare Unique Item* y *Very Rare Unique Item* muestran un máximo global de equipo. El resultado es aleatorio y puede estar sujeto a restricciones. [Cómo se calcula y qué objetos cubre](docs/unicos.md).
 
 Para una habilidad como *Repulsion* de nivel 20 se exige una cotización de *Repulsion* del mismo nivel en la liga elegida. Las gemas sin tallar y los materiales de mejora tienen su propia identidad. **No se utilizan como sustitutos.** Los soportes se buscan por el nombre del soporte.

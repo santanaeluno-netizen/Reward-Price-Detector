@@ -56,6 +56,11 @@ de Expedición. En ese caso verás «s/d». No se les asigna el precio de una
 gema sin tallar ni el de un material. Si ves «?», repite la captura.
 El OCR está incluido. No necesitas instalar programas adicionales.
 
+Cuando hay muchas runas, el nombre puede aparecer en la línea de abajo.
+Incluye ambas líneas al calibrar. Si el juego omite el nivel de la gema,
+la aplicación lo indica. Las monedas aleatorias y las pilas de Verisium
+de cantidad desconocida también tienen avisos propios.
+
 ÚNICOS ALEATORIOS DE EXPEDICIÓN
 
 «Máx.» muestra el nombre y el precio más alto entre las referencias de la

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.3 · Reward Price Detector
+
+- El lector de Expedición distingue el borde sombreado y la barra de desplazamiento de la última letra del nombre. Recupera filas altas y mejora el texto pequeño.
+- Distingue habilidades con nivel y sin él. Explica cuándo faltan el nivel de una gema, la cantidad de Verisium o la identidad de una moneda aleatoria.
+- Si se corta el multiplicador de una pila o el final de un nivel entre paréntesis, el lector pide revisar la fila.
+- Añade pruebas con paneles anotados en inglés y controles de cantidades. [Mediciones y límites](docs/auditoria-expedicion-0.3.3.md).
+
 ## 0.3.2 · Reward Price Detector
 
 - Expedición localiza el pergamino sobre fondos marrones y recupera filas cuando la lista crece fuera del área calibrada.

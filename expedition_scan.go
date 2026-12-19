@@ -22,24 +22,63 @@ type expeditionResult struct {
 func agree(a, b expReward) bool {
 	return !a.Review && !b.Review && a.Key != "" && a.Key == b.Key && a.Count == b.Count && a.Level == b.Level && a.HasCount == b.HasCount
 }
+
+// Prices of stacked goods are unsafe if the left edge was cut off.
+// Some other reward types legitimately never show a quantity.
+func scanLabel(text string) expReward {
+	// A single trailing speck can look like punctuation. Names in
+	// this panel do not end in a comma or period. Keep inner marks.
+	if strings.HasSuffix(text, ",") || strings.HasSuffix(text, ".") {
+		text = text[:len(text)-1]
+	}
+	v := parseReward(text)
+	if v.Review || len(v.Key) < 3 || strings.ContainsAny(v.Key, "|@{}[]") || strings.HasSuffix(text, ",") || strings.HasSuffix(text, ".") {
+		return expReward{Review: true}
+	}
+	// A cut just after "Level 2" on a level 20 gem would be a
+	// different tradable item. Require the closing delimiter seen in game.
+	if v.Level > 0 && v.Skill == "" && (!strings.Contains(text, "(") || !strings.HasSuffix(text, ")")) {
+		return expReward{Review: true}
+	}
+	if v.HasCount || uniqueSlot(v) != "" || v.Skill != "" || unlevelledGem(v.Key) || v.Key == "verisium pile" || strings.HasPrefix(v.Key, "support ") {
+		return v
+	}
+	return expReward{Review: true}
+}
+
 func (r *rowReader) vote(ctx context.Context, im Pixels, band expBand) (expReward, error) {
-	passes := [...]struct {
-		height int
-		smooth bool
-	}{{40, true}, {56, true}, {48, false}, {60, false}, {72, false}}
-	var seen [len(passes)]expReward
-	for i, pass := range passes {
-		text, err := r.read(ctx, im, band, pass.height, pass.smooth)
+	type pass struct {
+		height          int
+		smooth, sharpen bool
+	}
+	// If the first pair disagrees, include one smaller rendering.
+	// At large sizes a faint zero can close up, especially in "(Level 20)".
+	passes := []pass{
+		{40, true, false}, {56, true, false}, {32, true, false}, {42, true, true},
+		{56, true, true}, {48, false, false}, {60, false, false}, {72, false, false},
+	}
+	if band.box.Dy() <= 18 {
+		passes = []pass{
+			{42, true, true}, {56, true, true}, {34, true, true}, {28, true, true},
+			{40, true, false}, {56, true, false}, {48, false, false}, {60, false, false},
+		}
+	}
+	seen := make([]expReward, 0, len(passes))
+	for _, pass := range passes {
+		text, err := r.read(ctx, im, band, pass.height, pass.smooth, pass.sharpen)
 		if err != nil {
 			return expReward{Review: true}, err
 		}
-		v := parseReward(text)
-		for _, prev := range seen[:i] {
+		v := scanLabel(text)
+		if v.Review {
+			continue
+		}
+		for _, prev := range seen {
 			if agree(prev, v) {
 				return prev, nil
 			}
 		}
-		seen[i] = v
+		seen = append(seen, v)
 	}
 	return expReward{Review: true}, nil
 }
@@ -69,7 +108,7 @@ func (v expeditionResult) recognized(p Prices) bool {
 		if i.Review {
 			continue
 		}
-		if _, ok := p.Rewards[i.Key]; ok || p.Found[i.Key].Name != "" || uniqueSlot(i) != "" || i.HasCount || i.Level > 0 || i.Key == "verisium pile" || strings.HasPrefix(i.Key, "support ") {
+		if _, ok := p.Rewards[i.Key]; ok || p.Found[i.Key].Name != "" || uniqueSlot(i) != "" || i.HasCount || i.Level > 0 || i.Skill != "" || unlevelledGem(i.Key) || i.Key == "verisium pile" || strings.HasPrefix(i.Key, "support ") {
 			return true
 		}
 	}

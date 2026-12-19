@@ -21,6 +21,8 @@ Keep the Runeshape Combinations list visible in English. Move your cursor away a
 
 The reader checks both dim and bright parchment in a single frame and can recover new rows outside a short calibration. **Máx.** shows the highest eligible market reference in the app's partial catalog for that item slot. **Sin confirmar** marks a higher-priced candidate with uncertain drop restrictions, excluded from the main reference. **Máx. global** covers equipment across all slots when the recipe specifies no slot. The game rolls the reward. The overlay cannot verify the recipe's full drop pool, predict the result or calculate expected profit. [Catalog and methodology in Spanish](unicos.md).
 
+Include the whole list when calibrating, including names below the rune tiles. The reader checks the parchment edge and sharpens small text locally. A skill with no visible level, random currency and a Verisium pile with no visible amount each have a specific message. [Expedition test results in Spanish](auditoria-expedicion-0.3.3.md).
+
 Named skills require the exact name and level from the same league. poe.ninja lacks individual prices for many Expedition gems. The app shows **s/d** in that case. Prices for uncut gems and upgrade materials are never substituted. The English OCR engine runs locally and is included in the executable.
 
 ## Reading the results
