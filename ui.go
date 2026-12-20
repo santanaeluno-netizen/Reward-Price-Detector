@@ -32,6 +32,7 @@ const (
 )
 
 type Settings struct {
+	Shortcuts         shortcutSet
 	ExpHot            int
 	ExpArea           expBox
 	League            string
@@ -42,8 +43,6 @@ type Settings struct {
 	GridAuto, ExpAuto bool
 }
 
-var expCombos = []string{"Ctrl + Alt + E", "Ctrl + Alt + F6", "Ctrl + Alt + F7"}
-var combos = []string{"Ctrl + Alt + R", "Ctrl + Alt + F8", "Ctrl + Alt + F9"}
 var durations = []int{18, 30, 10}
 
 func fixSettings(v Settings) Settings {
@@ -65,17 +64,19 @@ func fixSettings(v Settings) Settings {
 	if !v.Grid.valid(v.ScreenW, v.ScreenH) {
 		v.setRitual(Grid{}, 0, 0, false)
 	}
+	if !v.Shortcuts.valid() {
+		v.Shortcuts = legacyKeys(v.Hot, v.ExpHot)
+	}
 	return v
 }
 
 type Status struct {
 	Unsaved    bool
-	TipPaused  bool
-	ExpPaused  bool
+	Blocked    blockedKeys
+	Editor     keyEditor
 	NewVersion string
 	AppAction  string
 	Busy       bool
-	Paused     bool
 	Message    string
 	Total      int
 	Num        int
@@ -175,7 +176,7 @@ func (c Canvas) button(x, y, w, h int, str string, primary bool) {
 func (c Canvas) key(x, y, w int, str string) {
 	c.round(x, y, w, 31, 6, lineC, 255)
 	c.round(x+1, y+1, w-2, 29, 5, raised, 255)
-	c.text(x+w/2, y+21, 14, textC, true, str, w-6, 'c')
+	c.keyText(x, y, w, str, textC)
 }
 func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c := create(homeW, homeH, k)
@@ -186,6 +187,13 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.t(68, 53, 13, goldC, true, credit)
 	c.t(174, 53, 13, subC, false, "·   Desarrollador   "+author)
 	c.text(320, 31, 12, subC, false, "v"+version, 55, 'r')
+	if st.Editor.Open {
+		c.t(565, 40, 19, subC, false, "−")
+		c.t(607, 42, 22, subC, false, "×")
+		c.box(0, 70, homeW, 1, raised)
+		c.drawEditor(s, st)
+		return c.m
+	}
 	tab := "Actualizar app"
 	if st.NewVersion != "" {
 		tab = "Instalar v" + st.NewVersion
@@ -228,27 +236,27 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		}
 		c.t(50, y+83, 13, tint, true, area)
 		if title == "Ritual" {
-			hint := "Ficha   " + tipKey
+			hint := "Ficha   " + s.keyName(hotTitle)
 			color := subC
-			if st.TipPaused {
+			if st.Blocked[hotTitle-hotScan] {
 				hint = "Atajo de ficha en uso"
 				color = redC
 			}
-			c.text(442, y+83, 13, color, true, hint, 220, 'r')
+			c.text(442, y+83, 13, color, true, hint, 175, 'r')
 		}
 		c.key(364, y+15, 147, key)
 		c.button(523, y+15, 72, 31, "Cambiar", false)
 		c.button(456, y+58, 139, 31, action, false)
 	}
-	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", combos[s.Hot], s.Grid.Step > 0, s.GridAuto, st.Paused)
-	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", expCombos[s.ExpHot], s.ExpArea != (expBox{}), s.ExpAuto, st.ExpPaused)
+	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", s.keyName(hotScan), s.Grid.Step > 0, s.GridAuto, st.Blocked[hotScan-hotScan])
+	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", s.keyName(hotExp), s.ExpArea != (expBox{}), s.ExpAuto, st.Blocked[hotExp-hotScan])
 	c.t(31, 400, 12, dimC, true, "LIGA")
 	c.t(335, 400, 12, dimC, true, "OCULTAR")
 	c.t(492, 400, 12, dimC, true, "DURACIÓN")
 	c.round(30, 411, 286, 40, 6, raised, 255)
 	c.text(45, 436, 15, textC, true, s.League, 230, 'l')
 	c.t(286, 437, 18, goldC, true, "›")
-	c.key(334, 415, 139, "Ctrl + Alt + X")
+	c.key(334, 415, 139, s.keyName(hotHide))
 	c.button(491, 411, 123, 40, fmt.Sprintf("%d segundos", durations[s.Timer]), false)
 	c.round(30, 473, 584, 78, 9, body, 255)
 	tint := mintC
@@ -264,8 +272,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		msg = "Consultando poe.ninja…"
 		tint = goldC
 	}
-	if st.Paused || st.ExpPaused {
-		msg = "Atajo en uso. Pulsa Cambiar."
+	if st.Blocked.first() != 0 {
+		msg = "Atajo ocupado. Revisa Atajos."
 		tint = redC
 	}
 	c.round(50, 495, 9, 9, 5, tint, 255)
@@ -287,7 +295,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		c.t(31, 596, 14, textC, true, "Funciona en ventana o sin bordes.")
 		c.t(31, 618, 12, dimC, false, "Vuelve a pulsar el atajo al cambiar la lista.")
 	}
-	c.button(448, 576, 166, 48, "Minimizar", true)
+	c.button(448, 561, 166, 34, "Atajos", false)
+	c.button(448, 602, 166, 34, "Minimizar", true)
 	c.text(homeW/2, 661, 11, dimC, false, "Aplicación independiente, sin afiliación ni respaldo de Grinding Gear Games.", 570, 'c')
 	return c.m
 }
@@ -336,7 +345,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 	u := func(x int) int { return ir(float64(x) * k) }
 	if info != "" || !g.valid(w, h) || len(list) == 0 {
 		if info == "" {
-			info = "Sin iconos claros. Señala un objeto y pulsa Ctrl + Alt + T."
+			info = "Sin iconos claros. Señala un objeto y pulsa " + s.keyName(hotTitle) + "."
 		}
 		tw := min(w-24, u(650))
 		th := u(84)
@@ -419,7 +428,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		}
 		if by+u(34) <= h {
 			c.round((w-boxW)/2, by, boxW, u(34), u(6), ink, 247)
-			c.text(w/2, by+u(22), u(14), textC, true, source+"  ·  Ctrl+Alt+T Ficha  ·  Ctrl+Alt+X Ocultar", boxW-10, 'c')
+			c.text(w/2, by+u(22), u(14), textC, true, source+"  ·  "+s.keyName(hotTitle)+" Ficha  ·  "+s.keyName(hotHide)+" Ocultar", boxW-10, 'c')
 		}
 		return c.m
 	}
@@ -470,8 +479,8 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		line = fmt.Sprintf("+%d en el tablero · Precios de referencia", len(list)-limit)
 	}
 	c.text(px+u(14), yy+u(21), u(12), subC, false, line, pw-u(25), 'l')
-	c.text(px+u(14), yy+u(42), u(12), subC, false, "Ctrl + Alt + T   Leer una ficha por nombre", pw-u(25), 'l')
-	c.text(px+u(14), yy+u(60), u(12), subC, false, combos[s.Hot]+"   Repetir    ·    Ctrl + Alt + X   Ocultar", pw-u(25), 'l')
+	c.text(px+u(14), yy+u(42), u(12), subC, false, s.keyName(hotTitle)+"   Leer una ficha por nombre", pw-u(25), 'l')
+	c.text(px+u(14), yy+u(60), u(12), subC, false, s.keyName(hotScan)+"   Repetir    ·    "+s.keyName(hotHide)+"   Ocultar", pw-u(25), 'l')
 	return c.m
 }
 func strconvI(n int) string { return fmt.Sprint(n) }

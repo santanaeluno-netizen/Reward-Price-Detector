@@ -83,7 +83,7 @@ func (r *rowReader) vote(ctx context.Context, im Pixels, band expBand) (expRewar
 	return expReward{Review: true}, nil
 }
 
-var errNoRows = errors.New("Abre Runeshape Combinations o ajusta la lista con Ctrl + Alt + 3 y 4.")
+var errNoRows = errors.New("Abre Runeshape Combinations y repite la lectura.")
 
 func (r *rowReader) inspect(ctx context.Context, im Pixels, list expList) (expeditionResult, error) {
 	out := expeditionResult{panel: list.box}

@@ -18,6 +18,25 @@ como RewardPriceDetector.exe.anterior al completar una actualización.
 Se comprueba la huella SHA-256 del ZIP publicado, sin firma digital.
 «GitHub» abre las notas. «Actualizar precios» consulta las cotizaciones.
 
+PERSONALIZAR LOS ATAJOS
+
+Para leer Ritual con el 4, pulsa «Cambiar» junto a Ritual, presiona 4 sin
+modificadores y pulsa «Guardar». Para Expedición usa su propio «Cambiar».
+
+En «Atajos» puedes modificar las ocho acciones, incluidas la ficha, ocultar y
+las cuatro esquinas. Pulsa una fila y luego la tecla que quieras, sola o con
+Ctrl, Alt o Shift. La fila superior 4, Num 4 con Bloq Num activo y Ctrl + Alt + 4
+se distinguen. Esc cancela la selección. «Cancelar» descarta los cambios.
+
+Si la tecla pertenece a otra acción del detector, usa «Intercambiar» o elige
+otra. Si Windows la reserva para otro programa, libérala o prueba otra.
+El detector vuelve a intentar el registro si hay un conflicto al entrar al juego.
+Elige teclas libres en PoE 2. Mientras juegas, Windows puede consumirlas incluso
+al escribir en el chat. Esc, F12 y las combinaciones con Windows se reservan.
+
+Usa «Restaurar originales» y «Guardar» para recuperar los atajos predeterminados
+sin modificar la calibración. Los ejemplos de esta guía usan esos valores.
+
 DOS ÁREAS INDEPENDIENTES
 
 La primera lectura correcta de cada mecánica guarda su área. Si ya habías
@@ -50,7 +69,7 @@ EXPEDICIÓN
 Con PoE 2 en inglés y en ventana o sin bordes, abre Runeshape Combinations.
 Aparta el cursor y pulsa Ctrl + Alt + E. El lector muestra una etiqueta junto
 a cada fila. Repite el atajo después de colocar otra runa. Puedes cambiarlo
-a Ctrl + Alt + F6 o Ctrl + Alt + F7 con «Cambiar» en Expedición.
+desde «Atajos» o con «Cambiar» en Expedición.
 
 El lector comprueba el final del texto y ajusta pequeños errores en el
 margen derecho sin tomar otra captura. «…» indica que se están cargando
@@ -143,7 +162,7 @@ PRIMER USO DE RITUAL
    desaparecen a los 18 segundos. Si cambias las ofertas, pulsa de nuevo
    Ctrl + Alt + R. Hasta entonces, las etiquetas reflejan la lectura anterior.
 
-En «Cambiar» puedes elegir Ctrl + Alt + F8 o Ctrl + Alt + F9. En «Duración»
+En «Cambiar» puedes elegir otra tecla para Ritual. En «Duración»
 puedes elegir entre 10, 18 y 30 segundos. Los nombres del catálogo aparecen
 en inglés. El atajo del tablero usa iconos y el de ficha lee el título.
 

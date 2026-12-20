@@ -64,7 +64,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 		} else if p.Loaded == 0 {
 			line = "Sin datos de mercado. Revisa la conexión."
 		} else if review > 0 && priced+maxima == 0 {
-			line = "Revisa el área con Ctrl + Alt + 3 y 4"
+			line = "Revisa el área con " + s.corners(hotExpBegin)
 		}
 		c.text(x+pad, hy+u(61), u(12), subC, false, line, pw-2*pad, 'l')
 	}
@@ -76,7 +76,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 		if row.item.Review {
 			tint = redC
 			name = "Lectura dudosa"
-			q.Detail = "Repite con " + expCombos[s.ExpHot]
+			q.Detail = "Repite con " + s.keyName(hotExp)
 		} else if q.Maximum {
 			tint, name = goldC, q.Title
 		} else if q.Quoted {
@@ -105,11 +105,11 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	foot := last + rh/2 + u(9)
 	if foot+u(31) <= h && (hy < first || hy >= h) {
 		c.round(x, foot, pw, u(31), u(5), ink, 242)
-		hint, tint := expCombos[s.ExpHot]+"   Repetir     ·     Ctrl + Alt + X   Ocultar", subC
+		hint, tint := s.keyName(hotExp)+"   Repetir     ·     "+s.keyName(hotHide)+"   Ocultar", subC
 		if maxima > 0 {
 			hint, tint = "Máx. del catálogo · Premio aleatorio", goldC
 		} else if s.ExpArea == (expBox{}) {
-			hint, tint = "Calibra la lista con Ctrl + Alt + 3 y 4", goldC
+			hint, tint = "Calibra la lista con "+s.corners(hotExpBegin), goldC
 		}
 		c.text(x+pw/2, foot+u(20), u(12), tint, false, hint, pw-2*pad, 'c')
 	}

@@ -9,8 +9,6 @@ import (
 
 const holdTime = 360 * time.Millisecond
 const pointTimeout = 12 * time.Second
-const tipConflict = "Ctrl + Alt + T ocupado. Reintentaré cuando se libere."
-const tipKey = "Ctrl + Alt + T"
 
 // One explicit request authorizes one sample. Waiting checks cursor
 // coordinates only. Movement, timeout or a different window cannot arm
@@ -136,7 +134,7 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 	c.text(x+pad, y+u(85), u(21), tint, true, value, pw-2*pad, 'l')
 	c.text(x+pad, y+u(106), u(13), subC, false, caption, pw-2*pad, 'l')
 	c.text(x+pad, y+u(126), u(12), subC, false, s.League, pw-2*pad, 'l')
-	c.text(x+pad, y+u(148), u(12), textC, false, fmt.Sprintf("%s   Otra ficha    ·    Ctrl + Alt + X   Ocultar", tipKey), pw-2*pad, 'l')
+	c.text(x+pad, y+u(148), u(12), textC, false, fmt.Sprintf("%s   Otra ficha    ·    %s   Ocultar", s.keyName(hotTitle), s.keyName(hotHide)), pw-2*pad, 'l')
 	return c.m
 }
 

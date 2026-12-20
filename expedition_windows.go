@@ -30,7 +30,7 @@ func (a *desktop) startExp(h uintptr, b image.Rectangle, frame Pixels, started t
 	a.readBounds = b
 	a.readCancel = cancel
 	a.jobs <- readRequest{ctx: ctx, id: a.readID, game: h, bounds: b, started: started, im: frame, area: a.cfg.ExpArea}
-	a.notice(h, b, "Leyendo Expedición…   Ctrl + Alt + X para cancelar.")
+	a.notice(h, b, "Leyendo Expedición…   "+a.cfg.keyName(hotHide)+" para cancelar.")
 }
 
 func (a *desktop) receiveRead(v readReply) {
@@ -47,9 +47,9 @@ func (a *desktop) receiveRead(v readReply) {
 		return
 	}
 	if v.err != nil || !v.result.recognized(a.prices) {
-		msg := errNoRows.Error()
+		msg := "Abre la lista o ajusta el área con " + a.cfg.corners(hotExpBegin) + "."
 		if a.cfg.ExpArea != (expBox{}) {
-			msg = "Área conservada. Abre la lista en inglés y repite " + expCombos[a.cfg.ExpHot] + "."
+			msg = "Área conservada. Abre la lista en inglés y repite " + a.cfg.keyName(hotExp) + "."
 		}
 		if v.err != nil && v.err != errNoRows {
 			msg = "No pude leer el texto. Aparta el cursor y repite la captura."

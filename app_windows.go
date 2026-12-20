@@ -15,17 +15,6 @@ import (
 	"unsafe"
 )
 
-const (
-	hotScan     = 101
-	hotHide     = 102
-	hotBegin    = 103
-	hotEnd      = 104
-	hotExp      = 105
-	hotExpBegin = 106
-	hotExpEnd   = 107
-	hotTitle    = 108
-)
-
 type snapshot struct {
 	tip    *tipCard
 	exp    *expeditionResult
@@ -41,7 +30,7 @@ type pricesDone struct {
 	prices Prices
 }
 type desktop struct {
-	tipRetry                time.Time
+	keyRetry                time.Time
 	armed                   hoverArm
 	lastBoard               hoverArm
 	jobs                    chan readRequest
@@ -203,40 +192,6 @@ func (a *desktop) received(v pricesDone) {
 		a.showOverlay()
 	}
 }
-func (a *desktop) bind(id, key uintptr) bool {
-	ok, _, _ := user.NewProc("RegisterHotKey").Call(a.main, id, 0x4003, key)
-	return ok != 0
-}
-func (a *desktop) bindTitle(now time.Time) {
-	a.st.TipPaused = !a.bind(hotTitle, 'T')
-	a.tipRetry = now.Add(2 * time.Second)
-}
-func (a *desktop) hotkeys(enable bool) {
-	if a.registered {
-		for i := hotScan; i <= hotTitle; i++ {
-			user.NewProc("UnregisterHotKey").Call(a.main, uintptr(i))
-		}
-		a.registered = false
-	}
-	if !enable {
-		return
-	}
-	bind := a.bind
-	keys := [...]uintptr{0x52, 0x77, 0x78}
-	a.registered = true
-	a.st.Paused = !bind(hotScan, keys[a.cfg.Hot])
-	hide, first, second := bind(hotHide, 'X'), bind(hotBegin, '1'), bind(hotEnd, '2')
-	ekeys := [...]uintptr{'E', 0x75, 0x76}
-	a.st.ExpPaused = !bind(hotExp, ekeys[a.cfg.ExpHot])
-	a.bindTitle(time.Now())
-	third, fourth := bind(hotExpBegin, '3'), bind(hotExpEnd, '4')
-	if !hide || !first || !second || !third || !fourth {
-		a.st.Message = "Otro programa usa un atajo secundario."
-		a.st.Warn = true
-		a.st.Last = "Cierra otros overlays y vuelve al juego."
-	}
-	a.redraw()
-}
 func (a *desktop) tick() {
 	select {
 	case value := <-a.answers:
@@ -268,10 +223,11 @@ func (a *desktop) tick() {
 		a.cancelRead()
 		a.closeOverlay()
 	}
-	if active != 0 && active == a.game && a.registered && a.st.TipPaused && !time.Now().Before(a.tipRetry) {
-		a.bindTitle(time.Now())
-		if !a.st.TipPaused {
-			if a.visible.note == tipConflict {
+	if active != 0 && active == a.game && a.registered && a.st.Blocked.first() != 0 && !time.Now().Before(a.keyRetry) {
+		was := a.keyConflict()
+		a.registerMissing(time.Now())
+		if a.keyConflict() != was {
+			if a.visible.note == was {
 				a.closeOverlay()
 			}
 			a.redraw()
@@ -287,10 +243,8 @@ func (a *desktop) tick() {
 		if active != 0 && active != a.main && active != a.over && gameWindow(active) {
 			a.game = active
 			a.hotkeys(true)
-			if a.st.Paused || a.st.ExpPaused {
-				a.notice(active, gameBounds(active), "Atajo ocupado. Pulsa Cambiar en "+projectName+".")
-			} else if a.st.TipPaused {
-				a.notice(active, gameBounds(active), tipConflict)
+			if msg := a.keyConflict(); msg != "" {
+				a.notice(active, gameBounds(active), msg)
 			}
 		}
 	}
@@ -310,6 +264,9 @@ func (a *desktop) savedCorners(h uintptr, b image.Rectangle, mode, shortcut stri
 }
 
 func (a *desktop) hot(id int) {
+	if id < hotScan || id > hotTitle || !a.registered || a.st.Blocked[id-hotScan] || foreground() != a.game {
+		return
+	}
 	a.cancelRead()
 	if id != hotTitle {
 		a.lastBoard = hoverArm{}
@@ -341,9 +298,9 @@ func (a *desktop) hot(id int) {
 			a.expCal = true
 			a.start = pos
 			a.calWindow = h
-			a.notice(h, b, "Ctrl + Alt + 4 en la esquina inferior derecha, después del último nombre.")
+			a.notice(h, b, a.cfg.keyName(hotExpEnd)+" en la esquina inferior derecha, después del último nombre.")
 		} else if !a.expCal || h != a.calWindow {
-			a.notice(h, b, "Primero marca la esquina superior izquierda de la lista con Ctrl + Alt + 3.")
+			a.notice(h, b, "Primero marca la esquina superior izquierda de la lista con "+a.cfg.keyName(hotExpBegin)+".")
 		} else {
 			area, ok := expCorners(a.start, pos, b.Dx(), b.Dy())
 			if !ok {
@@ -352,7 +309,7 @@ func (a *desktop) hot(id int) {
 			}
 			a.cfg.setExpedition(area, false)
 			a.calWindow = 0
-			a.savedCorners(h, b, "Expedición", expCombos[a.cfg.ExpHot])
+			a.savedCorners(h, b, "Expedición", a.cfg.keyName(hotExp))
 			a.redraw()
 		}
 		return
@@ -364,9 +321,9 @@ func (a *desktop) hot(id int) {
 			a.expCal = false
 			a.start = pos
 			a.calWindow = h
-			a.notice(h, b, "Ahora sitúa el cursor en la esquina inferior derecha y pulsa Ctrl + Alt + 2.")
+			a.notice(h, b, "Ahora sitúa el cursor en la esquina inferior derecha y pulsa "+a.cfg.keyName(hotEnd)+".")
 		} else if a.expCal || h != a.calWindow {
-			a.notice(h, b, "Primero usa Ctrl + Alt + 1 en la esquina superior izquierda del tablero.")
+			a.notice(h, b, "Primero usa "+a.cfg.keyName(hotBegin)+" en la esquina superior izquierda del tablero.")
 		} else {
 			g, err := fromCorners(a.start, pos, b.Dx(), b.Dy())
 			if err != nil {
@@ -375,7 +332,7 @@ func (a *desktop) hot(id int) {
 			}
 			a.cfg.setRitual(g, b.Dx(), b.Dy(), false)
 			a.calWindow = 0
-			a.savedCorners(h, b, "Ritual", combos[a.cfg.Hot])
+			a.savedCorners(h, b, "Ritual", a.cfg.keyName(hotScan))
 			a.redraw()
 		}
 		return
@@ -406,9 +363,9 @@ func (a *desktop) hot(id int) {
 	grid := a.vision.ritualGrid(snap, a.cfg.ritualHint(b.Dx(), b.Dy()))
 	if !grid.valid(b.Dx(), b.Dy()) {
 		a.previous = boardContext{}
-		msg := "Abre Ritual y repite la lectura. Puedes marcar el tablero con Ctrl + Alt + 1 y 2."
+		msg := "Abre Ritual y repite la lectura. Puedes marcar el tablero con " + a.cfg.corners(hotBegin) + "."
 		if a.cfg.Grid.Step > 0 {
-			msg = "Área conservada. Abre Ritual y repite " + combos[a.cfg.Hot] + " sin tapar el tablero."
+			msg = "Área conservada. Abre Ritual y repite " + a.cfg.keyName(hotScan) + " sin tapar el tablero."
 		}
 		a.notice(h, b, msg)
 		a.st.Message = "No se detectó el tablero de Ritual."
@@ -449,6 +406,10 @@ func (a *desktop) confirmReset(mode string) bool {
 	return answer == 6
 }
 func (a *desktop) click(x, y int) {
+	if a.st.Editor.Open {
+		a.editorClick(x, y)
+		return
+	}
 	in := func(i, j, w, h int) bool { return x >= i && x < i+w && y >= j && y < j+h }
 	switch {
 	case in(331, 18, 151, 34):
@@ -462,12 +423,21 @@ func (a *desktop) click(x, y int) {
 	case in(592, 0, 52, 69):
 		user.NewProc("DestroyWindow").Call(a.main)
 		return
-	case in(549, 0, 43, 69), in(448, 576, 166, 48):
+	case in(549, 0, 43, 69), in(448, 602, 166, 34):
 		procShow.Call(a.main, 6)
 		return
 	case in(364, 285, 231, 31):
-		a.cfg.ExpHot = (a.cfg.ExpHot + 1) % len(expCombos)
-		a.st.ExpPaused = false
+		a.startEditor(hotExp)
+		return
+	case in(448, 561, 166, 34):
+		a.startEditor(0)
+		return
+	case in(303, 216, 146, 34):
+		a.startEditor(hotTitle)
+		return
+	case in(334, 415, 139, 31):
+		a.startEditor(hotHide)
+		return
 	case in(456, 328, 139, 31):
 		if a.cfg.ExpArea != (expBox{}) {
 			if !a.confirmReset("Expedición") {
@@ -475,12 +445,12 @@ func (a *desktop) click(x, y int) {
 			}
 			a.cfg.setExpedition(expBox{}, false)
 		} else {
-			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre la lista en inglés.\n\n1. Coloca el cursor justo antes de la primera runa, en la esquina superior izquierda de la primera fila, y pulsa Ctrl + Alt + 3.\n\n2. Marca el borde inferior derecho de la última fila con Ctrl + Alt + 4. Incluye todas las letras y el margen claro a la derecha.\n\nDeja fuera el título y el marco. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
+			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre la lista en inglés.\n\n1. Coloca el cursor justo antes de la primera runa, en la esquina superior izquierda de la primera fila, y pulsa " + a.cfg.keyName(hotExpBegin) + ".\n\n2. Marca el borde inferior derecho de la última fila con " + a.cfg.keyName(hotExpEnd) + ". Incluye todas las letras y el margen claro a la derecha.\n\nDeja fuera el título y el marco. Aparta el cursor y pulsa " + a.cfg.keyName(hotExp) + ". Usa Restablecer para volver al modo automático.")
 			return
 		}
 	case in(364, 172, 231, 31):
-		a.cfg.Hot = (a.cfg.Hot + 1) % len(combos)
-		a.st.Paused = false
+		a.startEditor(hotScan)
+		return
 	case in(491, 411, 123, 40):
 		a.cfg.Timer = (a.cfg.Timer + 1) % len(durations)
 	case in(30, 411, 286, 40):
@@ -510,7 +480,7 @@ func (a *desktop) click(x, y int) {
 			a.lastBoard = hoverArm{}
 			a.previous = boardContext{}
 		} else {
-			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre el tablero de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
+			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre el tablero de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa " + a.cfg.keyName(hotBegin) + ".\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa " + a.cfg.keyName(hotEnd) + ".\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + a.cfg.keyName(hotScan) + ". Para volver al modo automático, usa Restablecer.")
 			return
 		}
 	case in(439, 491, 155, 41):
@@ -555,7 +525,22 @@ func windowProc(h uintptr, code uint32, w, l uintptr) uintptr {
 				app.redraw()
 			}
 			return 0
-		case 0x100:
+		case 0x8: // WM_KILLFOCUS
+			if app.st.Editor.Picking != 0 {
+				app.st.Editor.pick(0)
+				app.redraw()
+			}
+		case 0x100, 0x104: // WM_KEYDOWN, WM_SYSKEYDOWN (Alt)
+			if app.st.Editor.Open && (app.st.Editor.Picking != 0 || w == 27) {
+				if foreground() == h && l&(1<<30) == 0 && !modifier(int(w)) {
+					app.st.Editor.press(shortcut{int(w), currentModifiers()})
+					app.redraw()
+				}
+				return 0
+			}
+			if code == 0x104 {
+				break
+			}
 			if w == 27 {
 				procShow.Call(h, 6)
 			}

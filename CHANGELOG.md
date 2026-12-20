@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.5 · Reward Price Detector
+
+- Asigna una tecla sola o una combinación a cualquiera de las ocho acciones. El botón «Cambiar» abre el editor en la acción elegida.
+- Distingue números de la fila superior y del teclado numérico. Permite intercambiar asignaciones y recuperar los atajos originales.
+- Conserva los atajos de versiones anteriores y las dos calibraciones. Los avisos, la ayuda y las etiquetas muestran las teclas actuales.
+- Comprueba conflictos con Windows al guardar y reintenta los atajos ocupados durante el juego.
+
 ## 0.3.4 · Reward Price Detector
 
 - Guarda la primera lectura válida de cada mecánica. Conserva las dos calibraciones previas, permite reiniciar cada una por separado y avisa si falla el guardado.

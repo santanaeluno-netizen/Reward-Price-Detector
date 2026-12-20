@@ -2,6 +2,14 @@
 
 Developed by **Santana** for the Path of Exile 2 community. Free, portable and unsigned. The interface is in Spanish and item names are in English.
 
+## Keyboard shortcuts
+
+Select **Cambiar** next to Ritual, press **4** by itself and select **Guardar** to use a single number. The top-row **4**, **Num 4** with Num Lock on and **Ctrl + Alt + 4** are separate shortcuts. Use **Atajos** to change any of the eight actions. Click a row, then press a key on its own or with Ctrl, Alt or Shift. Choose an unused key because the shortcut may also take priority when typing in game chat.
+
+Use **Intercambiar** to swap conflicting actions. Press **Esc** to stop listening or select **Cancelar** to discard edits. **Restaurar originales** followed by **Guardar** restores all original bindings while keeping your saved areas. The examples below use the defaults.
+
+## Getting started
+
 1. Download [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip). Extract it and open **RewardPriceDetector.exe**.
 2. Select your league and wait for **Precios listos**. Minimize the app. Use windowed or borderless mode.
 3. Press **Ctrl + Alt + R** for Ritual or **Ctrl + Alt + E** for Expedition. The first successful scan saves each area separately. Existing manual areas carry over from version 0.3.3. Only mark the corners if alignment needs correction. Use **Ctrl + Alt + 1** and **Ctrl + Alt + 2** for the top left and bottom right of the Ritual grid, or **Ctrl + Alt + 3** and **Ctrl + Alt + 4** for the Expedition list. Include the first rune, final row and light margin after the last letter.

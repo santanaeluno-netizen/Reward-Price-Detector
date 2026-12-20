@@ -12,6 +12,19 @@
 
 ![Ventana de Reward Price Detector](docs/ventana.png)
 
+## Personalizar los atajos
+
+Para usar **4** en Ritual, pulsa **Cambiar** en la fila de Ritual, presiona **4** sin modificadores y haz clic en **Guardar**. Puedes hacer lo mismo con Expedición.
+
+![Ejemplo del editor con la tecla 4 asignada a Ritual](docs/atajos.png)
+
+- Abre **Atajos** para modificar cualquiera de las ocho acciones. Pulsa la fila que quieras editar y después una tecla sola o con **Ctrl**, **Alt** o **Shift**. Puedes editar varias antes de guardar.
+- **4**, **Num 4** con Bloq Num activo y **Ctrl + Alt + 4** son atajos distintos. Una tecla asignada puede dejar de servir para jugar o escribir en el chat de PoE 2. Elige una que tengas libre.
+- Si dos acciones coinciden, elige otra tecla o pulsa **Intercambiar**. Si Windows rechaza el cambio, libera el atajo o elige otro. **Esc** cancela la selección. **Cancelar** descarta los cambios del editor.
+- **Restaurar originales** y **Guardar** recuperan los ocho valores de fábrica. Se mantienen la liga, las áreas de Ritual y Expedición y la duración.
+
+Todos los ejemplos siguientes usan las teclas predeterminadas. Si las cambias, la app mostrará las nuevas asignaciones.
+
 ## Primer uso
 
 1. Descarga **RewardPriceDetector-Windows-x64.zip** desde la última versión. Extrae la carpeta completa y ejecuta **RewardPriceDetector.exe**. El ejecutable es portátil y se distribuye sin firma digital.
@@ -38,7 +51,7 @@ Puedes repetir la calibración directamente con estos atajos aunque el área ya 
 | **Ctrl + Alt + E** | Lee los nombres en inglés de Runeshape Combinations en Expedición |
 | **Ctrl + Alt + X** | Cancela la lectura u oculta los precios |
 
-Repite la lectura cuando cambien las recompensas. Puedes cambiar los atajos del tablero y de Expedición por separado. El de ficha es fijo.
+Repite la lectura cuando cambien las recompensas. Para cambiar la tecla de una acción, abre **Atajos**.
 
 ## Ritual cuando falta una etiqueta
 

@@ -1,14 +1,16 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-**Actualiza desde la app** con **Actualizar app** o **Instalar v0.3.4**. Se conservan las áreas anteriores.
+**Actualiza desde la app** con **Actualizar app** o **Instalar v0.3.5**. Se conservan las áreas anteriores.
 
-**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.4/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
+**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.5/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
 
-## Ritual y Expedición
+## Teclas personalizables
 
-- **Ctrl + Alt + R** y **Ctrl + Alt + E** guardan el área de cada mecánica al reconocer las primeras recompensas. Puedes alternar entre ambas y reiniciar la aplicación.
-- **Ctrl + Alt + T** lee una ficha en inglés incluso al volver de Expedición. Señala el objeto y deja quieto el puntero medio segundo. Si la ficha tapa el tablero la primera vez, aparta el ratón y pulsa **Ctrl + Alt + R**.
-- Ritual reconoce mejor objetos oscurecidos, armas largas y paneles con un botón inferior distinto. Los iconos ambiguos siguen marcados para revisar.
-- Los atajos para marcar las esquinas siguen disponibles. **Restablecer** pide confirmación y solo afecta al área seleccionada.
+Para leer Ritual con el **4**, pulsa **Cambiar** junto a Ritual, presiona **4** y haz clic en **Guardar**. La calibración de Expedición con **Ctrl + Alt + 4** sigue disponible.
 
-[Pruebas de esta actualización](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.4/docs/auditoria-ritual-0.3.4.md) · [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)
+En **Atajos** puedes cambiar las ocho acciones. Elige una tecla libre en el juego, sola o combinada con **Ctrl**, **Alt** o **Shift**. Windows puede dar prioridad al detector incluso mientras escribes en el chat de PoE 2.
+
+- Si dos acciones coinciden puedes intercambiarlas. Si otro programa ocupa la tecla, la aplicación te avisa.
+- **Restaurar originales** recupera las teclas predeterminadas al guardar. Las áreas de Ritual y Expedición se conservan.
+
+[Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#personalizar-los-atajos) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

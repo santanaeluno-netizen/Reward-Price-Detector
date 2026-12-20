@@ -26,7 +26,7 @@ type tipScan struct {
 	names map[string]tipResult
 }
 
-var errNoTip = errors.New("No se pudo confirmar el nombre. Deja la ficha visible y repite Ctrl + Alt + T.")
+var errNoTip = errors.New("No se pudo confirmar el nombre.")
 
 // The in-game font uses small caps, punctuation and tightly spaced words.
 // Do not guess a nearby item name when a character is missing.

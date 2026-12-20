@@ -12,7 +12,7 @@ import (
 func (a *desktop) armTitle(h uintptr, b image.Rectangle) {
 	now := time.Now()
 	a.armed = a.cfg.armFor(h, b, a.lastBoard, now)
-	a.notice(h, b, "Señala un objeto y deja el cursor quieto. Ctrl + Alt + X cancela.")
+	a.notice(h, b, "Señala un objeto y deja el cursor quieto. "+a.cfg.keyName(hotHide)+" cancela.")
 	a.visible.until = a.armed.expires
 }
 func (a *desktop) pollTitle(active uintptr) {
@@ -25,7 +25,7 @@ func (a *desktop) pollTitle(active uintptr) {
 	}
 	if !start.Before(a.armed.expires) {
 		a.armed = hoverArm{}
-		a.notice(h, b, "Tiempo agotado. Señala el objeto en Ritual y repite "+tipKey+".")
+		a.notice(h, b, "Tiempo agotado. Señala el objeto en Ritual y repite "+a.cfg.keyName(hotTitle)+".")
 		return
 	}
 	pos := cursorPos().Sub(b.Min)
@@ -44,14 +44,14 @@ func (a *desktop) pollTitle(active uintptr) {
 	}
 	delta := cursorPos().Sub(b.Min).Sub(pos)
 	if delta.X*delta.X+delta.Y*delta.Y > max(16, ir(g.Step*g.Step*.02)) {
-		a.notice(h, b, "El cursor se movió. Repite "+tipKey+".")
+		a.notice(h, b, "El cursor se movió. Repite "+a.cfg.keyName(hotTitle)+".")
 		return
 	}
 	if !g.valid(frame.Width, frame.Height) {
 		g, _ = a.vision.locate(frame)
 	}
 	if !g.valid(frame.Width, frame.Height) || !pos.In(g.box(0, 0, cols, rows)) {
-		a.notice(h, b, "No vi la casilla. Abre Ritual y pulsa "+combos[a.cfg.Hot]+" sin tapar el tablero.")
+		a.notice(h, b, "No vi la casilla. Abre Ritual y pulsa "+a.cfg.keyName(hotScan)+" sin tapar el tablero.")
 		return
 	}
 	if start.After(a.refreshAt) {
@@ -68,8 +68,8 @@ func (a *desktop) receiveTitle(v readReply) {
 	if v.err != nil || v.card.item.name == "" {
 		a.st.Warn = true
 		a.st.Message = "No se confirmó la ficha de Ritual."
-		a.st.Last = "Apunta al objeto y repite " + tipKey + "."
-		a.notice(v.game, v.bounds, errNoTip.Error())
+		a.st.Last = "Apunta al objeto y repite " + a.cfg.keyName(hotTitle) + "."
+		a.notice(v.game, v.bounds, errNoTip.Error()+" Repite "+a.cfg.keyName(hotTitle)+" con la ficha visible.")
 	} else {
 		now := time.Now()
 		a.visible = snapshot{tip: v.card, grid: v.grid, bounds: v.bounds, game: v.game, until: now.Add(time.Duration(durations[a.cfg.Timer]) * time.Second)}
