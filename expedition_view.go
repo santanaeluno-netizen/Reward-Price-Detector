@@ -38,7 +38,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	}
 	priced, maxima, missing, review := v.counts(p, now)
 	if hy+u(71) < h {
-		c.round(x, hy, pw, u(71), u(3), ink, 250)
+		c.round(x, hy, pw, u(71), u(3), forgeInk, 250)
 		c.casing(x, hy, pw, u(71))
 		c.box(x+pad, hy, pw-2*pad, max(1, u(2)), goldC)
 		c.heading(x+pad, hy+u(23), u(16), goldC, "Expedición", u(106))
@@ -52,7 +52,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 			source += " · parcial"
 		}
 		c.text(x+pw-pad, hy+u(22), u(12), subC, false, source, pw-u(126), 'r')
-		c.text(x+pad, hy+u(43), u(13), textC, true, s.League, pw-2*pad, 'l')
+		c.text(x+pad, hy+u(43), u(13), vellum, true, s.League, pw-2*pad, 'l')
 		line := fmt.Sprintf("%d con precio   ·   %d sin datos   ·   %d por revisar", priced, missing, review)
 		if maxima > 0 {
 			line = fmt.Sprintf("%d precios  ·  %d máximos de referencia", priced, maxima)
@@ -86,7 +86,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 				tint = goldC
 			}
 		}
-		c.round(x, y, pw, rh, u(2), ink, 247)
+		c.round(x, y, pw, rh, u(2), forgeInk, 247)
 		c.round(x, y+u(5), max(2, u(3)), rh-u(10), 1, tint, 255)
 		right := u(100)
 		if !q.Quoted && !q.Maximum {
@@ -100,12 +100,12 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 			baseline = mid + u(5)
 			fs = min(rh-2, u(13))
 		}
-		c.text(x+pad, baseline, fs, textC, true, name, pw-2*pad-right, 'l')
+		c.text(x+pad, baseline, fs, vellum, true, name, pw-2*pad-right, 'l')
 		c.text(x+pw-pad, baseline, fs, tint, true, q.Total, right-u(2), 'r')
 	}
 	foot := last + rh/2 + u(9)
 	if foot+u(31) <= h && (hy < first || hy >= h) {
-		c.round(x, foot, pw, u(31), u(5), ink, 242)
+		c.round(x, foot, pw, u(31), u(5), forgeInk, 242)
 		hint, tint := s.keyName(hotExp)+"   Repetir     ·     "+s.keyName(hotHide)+"   Ocultar", subC
 		if maxima > 0 {
 			hint, tint = "Máx. del catálogo · Premio aleatorio", goldC

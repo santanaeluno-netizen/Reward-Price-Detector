@@ -27,7 +27,7 @@ func (c Canvas) keyText(x, y, w int, text string, clr int) {
 
 func (c Canvas) drawEditor(s Settings, st Status) {
 	d := st.Editor
-	c.heading(30, 107, 25, textC, "Atajos de teclado", 390)
+	c.heading(30, 107, 25, vellum, "Atajos de teclado", 390)
 	help := "Elige una acción y pulsa una tecla sola o con Ctrl, Alt o Shift."
 	if d.Picking != 0 {
 		help = "Pulsa la nueva tecla. Usa Esc para cancelar la selección."
@@ -38,7 +38,7 @@ func (c Canvas) drawEditor(s Settings, st Status) {
 	for i, id := range actionOrder {
 		y := actionTop(i)
 		j := id - hotScan
-		bg, fg, tag := body, textC, subC
+		bg, fg, tag := body, vellum, subC
 		if d.Draft[j] != s.Shortcuts[j] {
 			tag = mintC
 		} else if st.Blocked[j] {

@@ -99,7 +99,7 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 		sz := max(10, ir(g.Step*.235))
 		width := max(slot.Dx(), sz*(len(value)+1)*2/3)
 		x := max(1, min(w-width, (slot.Min.X+slot.Max.X-width)/2))
-		c.round(x, slot.Max.Y-sz-u(6), width, sz+u(6), u(4), ink, 250)
+		c.round(x, slot.Max.Y-sz-u(6), width, sz+u(6), u(4), forgeInk, 250)
 		c.text(x+width/2, slot.Max.Y-u(4), sz, tint, true, value, width-2, 'c')
 	}
 	grid := g.box(0, 0, cols, rows)
@@ -119,7 +119,7 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 			y = h - ph - pad
 		}
 	}
-	c.round(x, y, pw, ph, u(3), ink, 250)
+	c.round(x, y, pw, ph, u(3), forgeInk, 250)
 	c.casing(x, y, pw, ph)
 	c.box(x+pad, y, pw-2*pad, u(2), goldC)
 	c.heading(x+pad, y+u(26), u(14), goldC, "Ritual · Por nombre", u(167))
@@ -131,11 +131,11 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 		source += " · caché"
 	}
 	c.text(x+pw-pad, y+u(26), u(12), subC, false, source, pw-u(186), 'r')
-	c.text(x+pad, y+u(54), u(19), textC, true, card.item.name, pw-2*pad, 'l')
+	c.text(x+pad, y+u(54), u(19), vellum, true, card.item.name, pw-2*pad, 'l')
 	c.text(x+pad, y+u(85), u(21), tint, true, value, pw-2*pad, 'l')
 	c.text(x+pad, y+u(106), u(13), subC, false, caption, pw-2*pad, 'l')
 	c.text(x+pad, y+u(126), u(12), subC, false, s.League, pw-2*pad, 'l')
-	c.text(x+pad, y+u(148), u(12), textC, false, fmt.Sprintf("%s   Otra ficha    ·    %s   Ocultar", s.keyName(hotTitle), s.keyName(hotHide)), pw-2*pad, 'l')
+	c.text(x+pad, y+u(148), u(12), vellum, false, fmt.Sprintf("%s   Otra ficha    ·    %s   Ocultar", s.keyName(hotTitle), s.keyName(hotHide)), pw-2*pad, 'l')
 	return c.m
 }
 

@@ -17,18 +17,18 @@ import (
 )
 
 const (
-	homeW  = 644
-	homeH  = 680
-	ink    = 0x100f0e
-	body   = 0x1c1916
-	raised = 0x312921
-	lineC  = 0x55442d
-	textC  = 0xf7f0e2
-	subC   = 0xcdc3b1
-	goldC  = 0xf0c57d
-	mintC  = 0x8adac3
-	dimC   = 0xb8aa96
-	redC   = 0xff9988
+	homeW    = 644
+	homeH    = 680
+	forgeInk = 0x100f0e
+	body     = 0x1c1916
+	raised   = 0x312921
+	lineC    = 0x55442d
+	vellum   = 0xf7f0e2
+	subC     = 0xcdc3b1
+	goldC    = 0xf0c57d
+	mintC    = 0x8adac3
+	dimC     = 0xb8aa96
+	redC     = 0xff9988
 )
 
 type Settings struct {
@@ -115,7 +115,7 @@ func (c Canvas) mark(x, y, r int) {
 		t := r - int(math.Abs(float64(dy)))
 		c.box(x-t, y+dy, 2*t+1, 1, goldC)
 		if t >= 3 {
-			c.box(x-t+3, y+dy, 2*t-5, 1, ink)
+			c.box(x-t+3, y+dy, 2*t-5, 1, forgeInk)
 		}
 		if t > r/2 {
 			z := t - r/2
@@ -170,7 +170,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.backdrop(st.Editor.Open)
 	c.mark(37, 35, 16)
 	c.jewel(37, 35, 7, 0xb32c12)
-	c.heading(63, 32, 19, textC, projectName, 209)
+	c.heading(63, 32, 19, vellum, projectName, 209)
 	c.t(64, 53, 13, goldC, true, credit)
 	c.t(166, 53, 13, subC, false, "·  Desarrollador  "+author)
 	c.text(319, 31, 12, subC, false, "v"+version, 45, 'r')
@@ -189,7 +189,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	}
 	c.button(331, 18, 151, 34, tab, st.NewVersion != "" && st.AppAction == "")
 	c.button(487, 18, 62, 34, "GitHub", false)
-	c.heading(30, 110, 27, textC, "Recompensas", 226)
+	c.heading(30, 110, 27, vellum, "Recompensas", 226)
 	c.jewel(256, 101, 4, 0xbd864b)
 	c.heading(273, 107, 15, goldC, "Path of Exile 2", 163)
 	hint := areaHint(s)
@@ -202,7 +202,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	}
 	c.text(30, 137, 13, hintColor, true, hint, 514, 'l')
 	drawMode := func(y int, title, desc, key string, saved, auto, blocked bool) {
-		c.heading(142, y+33, 21, textC, title, 211)
+		c.heading(142, y+33, 21, vellum, title, 211)
 		c.text(142, y+55, 13, subC, false, desc, 288, 'l')
 		area, action, tint := "Detección automática", "Calibrar", goldC
 		if saved {
@@ -240,7 +240,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.heading(335, 401, 13, goldC, "OCULTAR", 119)
 	c.heading(492, 401, 13, goldC, "DURACIÓN", 119)
 	c.socket(30, 411, 286, 40)
-	c.text(45, 436, 15, textC, true, s.League, 230, 'l')
+	c.text(45, 436, 15, vellum, true, s.League, 230, 'l')
 	c.t(286, 437, 18, goldC, true, "›")
 	c.key(334, 415, 139, s.keyName(hotHide))
 	c.button(491, 411, 123, 40, fmt.Sprintf("%d segundos", durations[s.Timer]), false)
@@ -278,7 +278,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		c.text(31, 596, 14, clr, true, st.Message, 396, 'l')
 		c.text(31, 618, 12, dimC, false, st.Last, 396, 'l')
 	} else {
-		c.t(31, 596, 14, textC, true, "Funciona en ventana o sin bordes.")
+		c.t(31, 596, 14, vellum, true, "Funciona en ventana o sin bordes.")
 		c.t(31, 618, 12, dimC, false, "Vuelve a pulsar el atajo al cambiar la lista.")
 	}
 	c.button(448, 561, 166, 34, "Atajos", false)
@@ -338,10 +338,10 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		th := u(84)
 		x := (w - tw) / 2
 		y := max(12, h/12)
-		c.round(x, y, tw, th, u(9), ink, 249)
+		c.round(x, y, tw, th, u(9), forgeInk, 249)
 		c.box(x, y+u(11), u(3), th-u(22), goldC)
 		c.t(x+u(21), y+u(28), u(13), goldC, true, projectName+"   /   "+credit)
-		c.text(x+u(21), y+u(59), u(16), textC, true, info, tw-u(35), 'l')
+		c.text(x+u(21), y+u(59), u(16), vellum, true, info, tw-u(35), 'l')
 		return c.m
 	}
 	for i, a := range list {
@@ -369,7 +369,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		tw := min(r.Dx(), measure()+u(10))
 		x += (r.Dx() - tw) / 2
 		y = r.Max.Y - th - lw
-		c.round(x, y, tw, th, u(4), ink, 249)
+		c.round(x, y, tw, th, u(4), forgeInk, 249)
 		c.text(x+tw/2, y+(th+fs)/2-1, fs, clr, true, label, tw-2, 'c')
 		if g.Step >= 38 {
 			sz := max(14, u(16))
@@ -377,7 +377,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 			if isOmen(a.Name) {
 				lx = r.Max.X - lw - sz
 			}
-			c.round(lx, ly, sz, sz, 3, ink, 245)
+			c.round(lx, ly, sz, sz, 3, forgeInk, 245)
 			c.text(lx+sz/2, ly+sz-3, max(9, sz-5), clr, true, strconvI(i+1), sz, 'c')
 		}
 	}
@@ -414,12 +414,12 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 			by = block.Max.Y + u(4)
 		}
 		if by+u(34) <= h {
-			c.round((w-boxW)/2, by, boxW, u(34), u(6), ink, 247)
-			c.text(w/2, by+u(22), u(14), textC, true, source+"  ·  "+s.keyName(hotTitle)+" Ficha  ·  "+s.keyName(hotHide)+" Ocultar", boxW-10, 'c')
+			c.round((w-boxW)/2, by, boxW, u(34), u(6), forgeInk, 247)
+			c.text(w/2, by+u(22), u(14), vellum, true, source+"  ·  "+s.keyName(hotTitle)+" Ficha  ·  "+s.keyName(hotHide)+" Ocultar", boxW-10, 'c')
 		}
 		return c.m
 	}
-	c.round(px, py, pw, ph, u(3), ink, 246)
+	c.round(px, py, pw, ph, u(3), forgeInk, 246)
 	c.casing(px, py, pw, ph)
 	c.box(px+u(14), py, pw-u(28), u(2), goldC)
 	c.heading(px+u(15), py+u(30), u(17), goldC, fmt.Sprintf("Ritual · %d", len(list)), u(107))
@@ -456,7 +456,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 			}
 			caption += fmt.Sprintf("  ·  %d anuncios", a.Q.Listings)
 		}
-		c.text(px+u(40), yy+u(18), u(14), textC, true, name, pw-u(133), 'l')
+		c.text(px+u(40), yy+u(18), u(14), vellum, true, name, pw-u(133), 'l')
 		c.text(px+u(40), yy+u(33), u(11), subC, false, caption, pw-u(51), 'l')
 		c.text(px+pw-u(12), yy+u(19), u(14), a.Color, true, a.Label, u(87), 'r')
 	}

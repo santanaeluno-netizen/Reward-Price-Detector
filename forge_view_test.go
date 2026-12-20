@@ -43,3 +43,10 @@ func TestForgeWindowStates(t *testing.T) {
 		}
 	}
 }
+
+// Preserve the original foregrounds used to generate the OCR and Omen test
+// frames. A visual change to the application must not recolour the input.
+const (
+	ink   = 0x0c1219
+	textC = 0xf1f4ef
+)
