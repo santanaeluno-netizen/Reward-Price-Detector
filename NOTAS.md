@@ -1,16 +1,13 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-**Actualiza desde la app** con **Actualizar app** o **Instalar v0.3.5**. Se conservan las áreas anteriores.
+## Nueva interfaz para Ritual y Expedición
 
-**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.5/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
+Cada mecánica tiene una ilustración propia. La ventana principal y el editor de atajos comparten la estética de una forja. En el juego, los paneles mantienen su posición y su tamaño para dejar las recompensas a la vista.
 
-## Teclas personalizables
+Este cambio es visual. Se conservan las teclas personalizadas, las dos calibraciones, la liga y la duración. Se mantienen la detección y las consultas de precios de la versión 0.3.5.
 
-Para leer Ritual con el **4**, pulsa **Cambiar** junto a Ritual, presiona **4** y haz clic en **Guardar**. La calibración de Expedición con **Ctrl + Alt + 4** sigue disponible.
+**Si ya usas la aplicación**, pulsa **Actualizar app** o **Instalar v0.3.6** y confirma la instalación.
 
-En **Atajos** puedes cambiar las ocho acciones. Elige una tecla libre en el juego, sola o combinada con **Ctrl**, **Alt** o **Shift**. Windows puede dar prioridad al detector incluso mientras escribes en el chat de PoE 2.
+**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.6/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
 
-- Si dos acciones coinciden puedes intercambiarlas. Si otro programa ocupa la tecla, la aplicación te avisa.
-- **Restaurar originales** recupera las teclas predeterminadas al guardar. Las áreas de Ritual y Expedición se conservan.
-
-[Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#personalizar-los-atajos) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)
+[Ver la ventana](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.6/docs/ventana.png) · [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#personalizar-los-atajos) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

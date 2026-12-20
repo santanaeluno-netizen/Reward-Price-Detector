@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.3.6 · Reward Price Detector
+
+- Estrena ilustraciones para Ritual y Expedición, títulos en Cinzel y marcos de bronce. El arte se incluye en el ejecutable.
+- El editor de atajos resalta la acción en curso y los conflictos. Las etiquetas de los objetos mantienen sus posiciones.
+- La actualización es visual. Conserva las teclas, las calibraciones y los métodos de reconocimiento y de consulta de precios.
+
 ## 0.3.5 · Reward Price Detector
 
 - Asigna una tecla sola o una combinación a cualquiera de las ocho acciones. El botón «Cambiar» abre el editor en la acción elegida.

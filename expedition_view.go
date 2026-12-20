@@ -38,9 +38,10 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 	}
 	priced, maxima, missing, review := v.counts(p, now)
 	if hy+u(71) < h {
-		c.round(x, hy, pw, u(71), u(8), ink, 250)
+		c.round(x, hy, pw, u(71), u(3), ink, 250)
+		c.casing(x, hy, pw, u(71))
 		c.box(x+pad, hy, pw-2*pad, max(1, u(2)), goldC)
-		c.t(x+pad, hy+u(23), u(16), goldC, true, "Expedición")
+		c.heading(x+pad, hy+u(23), u(16), goldC, "Expedición", u(106))
 		source := "poe.ninja"
 		if !p.Oldest.IsZero() {
 			source += " · " + p.Oldest.Local().Format("15:04")
@@ -85,7 +86,7 @@ func drawExpedition(w, h int, v expeditionResult, s Settings, p Prices, now time
 				tint = goldC
 			}
 		}
-		c.round(x, y, pw, rh, u(6), ink, 247)
+		c.round(x, y, pw, rh, u(2), ink, 247)
 		c.round(x, y+u(5), max(2, u(3)), rh-u(10), 1, tint, 255)
 		right := u(100)
 		if !q.Quoted && !q.Maximum {

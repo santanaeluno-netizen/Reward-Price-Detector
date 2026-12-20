@@ -27,14 +27,14 @@ func (c Canvas) keyText(x, y, w int, text string, clr int) {
 
 func (c Canvas) drawEditor(s Settings, st Status) {
 	d := st.Editor
-	c.t(30, 107, 24, textC, true, "Atajos de teclado")
+	c.heading(30, 107, 25, textC, "Atajos de teclado", 390)
 	help := "Elige una acción y pulsa una tecla sola o con Ctrl, Alt o Shift."
 	if d.Picking != 0 {
 		help = "Pulsa la nueva tecla. Usa Esc para cancelar la selección."
 	}
 	c.text(30, 129, 14, subC, false, help, 584, 'l')
-	c.t(30, 151, 12, goldC, true, "LECTURA Y CONTROL")
-	c.t(30, 347, 12, goldC, true, "CALIBRACIÓN")
+	c.heading(30, 151, 13, goldC, "LECTURA Y CONTROL", 194)
+	c.heading(30, 347, 13, goldC, "CALIBRACIÓN", 194)
 	for i, id := range actionOrder {
 		y := actionTop(i)
 		j := id - hotScan
@@ -50,9 +50,13 @@ func (c Canvas) drawEditor(s Settings, st Status) {
 		if id == d.Other {
 			tag = redC
 		}
-		c.round(30, y, 584, 39, 7, bg, 255)
-		c.text(45, y+25, 14, fg, true, actionLabels[j], 325, 'l')
-		c.round(379, y+4, 220, 31, 6, lineC, 255)
+		c.metal(30, y, 584, 39, patina(bg, 0x9d7a46, 18), bg, 3)
+		c.jewel(45, y+19, 4, tag)
+		if id == d.Picking || id == d.Other {
+			c.rim(30, y, 584, 39, tag, tag)
+		}
+		c.text(58, y+25, 14, fg, true, actionLabels[j], 315, 'l')
+		c.socket(379, y+4, 220, 31)
 		label := d.Draft[j].String()
 		if id == d.Picking {
 			label = "Pulsa una tecla…"
@@ -61,7 +65,7 @@ func (c Canvas) drawEditor(s Settings, st Status) {
 	}
 	note, tint, limit := d.Note, mintC, 584
 	if note == "" {
-		note, tint = "Ejemplo · Pulsa 4 para asignar el número de la fila superior.", subC
+		note, tint = "Selecciona cualquier fila para cambiar su atajo.", subC
 	}
 	if d.Warning {
 		tint = redC

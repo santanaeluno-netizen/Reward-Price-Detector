@@ -19,16 +19,16 @@ import (
 const (
 	homeW  = 644
 	homeH  = 680
-	ink    = 0x0c1219
-	body   = 0x111b25
-	raised = 0x192632
-	lineC  = 0x29404d
-	textC  = 0xf1f4ef
-	subC   = 0xa7bbc6
-	goldC  = 0xf6c870
-	mintC  = 0x67e3c8
-	dimC   = 0x7b97a5
-	redC   = 0xf1967b
+	ink    = 0x100f0e
+	body   = 0x1c1916
+	raised = 0x312921
+	lineC  = 0x55442d
+	textC  = 0xf7f0e2
+	subC   = 0xcdc3b1
+	goldC  = 0xf0c57d
+	mintC  = 0x8adac3
+	dimC   = 0xb8aa96
+	redC   = 0xff9988
 )
 
 type Settings struct {
@@ -165,32 +165,18 @@ func (c Canvas) text(x, y, s, rgb int, b bool, str string, maxW int, alignment b
 	d.DrawString(str)
 }
 func (c Canvas) t(x, y, s, rgb int, b bool, str string) { c.text(x, y, s, rgb, b, str, 0, 'l') }
-func (c Canvas) button(x, y, w, h int, str string, primary bool) {
-	bg, fg := raised, textC
-	if primary {
-		bg, fg = goldC, ink
-	}
-	c.round(x, y, w, h, 7, bg, 255)
-	c.text(x+w/2, y+h/2+5, 14, fg, true, str, w-12, 'c')
-}
-func (c Canvas) key(x, y, w int, str string) {
-	c.round(x, y, w, 31, 6, lineC, 255)
-	c.round(x+1, y+1, w-2, 29, 5, raised, 255)
-	c.keyText(x, y, w, str, textC)
-}
 func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c := create(homeW, homeH, k)
-	c.box(0, 0, homeW, homeH, ink)
-	c.box(0, 0, homeW, 2, goldC)
-	c.mark(40, 36, 16)
-	c.t(68, 31, 19, textC, true, projectName)
-	c.t(68, 53, 13, goldC, true, credit)
-	c.t(174, 53, 13, subC, false, "·   Desarrollador   "+author)
-	c.text(320, 31, 12, subC, false, "v"+version, 55, 'r')
+	c.backdrop(st.Editor.Open)
+	c.mark(37, 35, 16)
+	c.jewel(37, 35, 7, 0xb32c12)
+	c.heading(63, 32, 19, textC, projectName, 209)
+	c.t(64, 53, 13, goldC, true, credit)
+	c.t(166, 53, 13, subC, false, "·  Desarrollador  "+author)
+	c.text(319, 31, 12, subC, false, "v"+version, 45, 'r')
+	c.text(571, 41, 20, subC, false, "−", 26, 'c')
+	c.text(614, 42, 22, goldC, false, "×", 26, 'c')
 	if st.Editor.Open {
-		c.t(565, 40, 19, subC, false, "−")
-		c.t(607, 42, 22, subC, false, "×")
-		c.box(0, 70, homeW, 1, raised)
 		c.drawEditor(s, st)
 		return c.m
 	}
@@ -203,10 +189,9 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	}
 	c.button(331, 18, 151, 34, tab, st.NewVersion != "" && st.AppAction == "")
 	c.button(487, 18, 62, 34, "GitHub", false)
-	c.t(565, 40, 19, subC, false, "−")
-	c.t(607, 42, 22, subC, false, "×")
-	c.box(0, 70, homeW, 1, raised)
-	c.t(30, 111, 25, textC, true, "Recompensas de Path of Exile 2")
+	c.heading(30, 110, 27, textC, "Recompensas", 226)
+	c.jewel(256, 101, 4, 0xbd864b)
+	c.heading(273, 107, 15, goldC, "Path of Exile 2", 163)
 	hint := areaHint(s)
 	hintColor := subC
 	if s.Grid.Step == 0 || s.ExpArea == (expBox{}) {
@@ -215,16 +200,15 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	if st.Unsaved {
 		hint, hintColor = "No se pudo guardar en disco. Cambios válidos solo en esta sesión.", redC
 	}
-	c.text(30, 137, 14, hintColor, true, hint, 584, 'l')
+	c.text(30, 137, 13, hintColor, true, hint, 514, 'l')
 	drawMode := func(y int, title, desc, key string, saved, auto, blocked bool) {
-		c.round(30, y, 584, 103, 10, body, 255)
-		c.t(50, y+31, 17, textC, true, title)
-		c.text(50, y+54, 13, subC, false, desc, 295, 'l')
+		c.heading(142, y+33, 21, textC, title, 211)
+		c.text(142, y+55, 13, subC, false, desc, 288, 'l')
 		area, action, tint := "Detección automática", "Calibrar", goldC
 		if saved {
-			area, action, tint = "Área guardada manualmente", "Restablecer", mintC
+			area, action, tint = "Área guardada · Manual", "Restablecer", mintC
 			if auto {
-				area = "Área guardada automáticamente"
+				area = "Área guardada · Auto"
 			}
 			if st.Unsaved {
 				area, tint = "Área en uso", goldC
@@ -234,7 +218,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 			area = "Atajo ocupado"
 			tint = redC
 		}
-		c.t(50, y+83, 13, tint, true, area)
+		c.jewel(146, y+78, 4, tint)
+		c.text(157, y+83, 12, tint, true, area, 144, 'l')
 		if title == "Ritual" {
 			hint := "Ficha   " + s.keyName(hotTitle)
 			color := subC
@@ -242,23 +227,24 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 				hint = "Atajo de ficha en uso"
 				color = redC
 			}
-			c.text(442, y+83, 13, color, true, hint, 175, 'r')
+			c.socket(303, y+59, 146, 32)
+			c.text(376, y+80, 12, color, true, hint, 139, 'c')
 		}
 		c.key(364, y+15, 147, key)
 		c.button(523, y+15, 72, 31, "Cambiar", false)
 		c.button(456, y+58, 139, 31, action, false)
 	}
-	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", s.keyName(hotScan), s.Grid.Step > 0, s.GridAuto, st.Blocked[hotScan-hotScan])
+	drawMode(157, "Ritual", "Iconos y fichas en inglés", s.keyName(hotScan), s.Grid.Step > 0, s.GridAuto, st.Blocked[hotScan-hotScan])
 	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", s.keyName(hotExp), s.ExpArea != (expBox{}), s.ExpAuto, st.Blocked[hotExp-hotScan])
-	c.t(31, 400, 12, dimC, true, "LIGA")
-	c.t(335, 400, 12, dimC, true, "OCULTAR")
-	c.t(492, 400, 12, dimC, true, "DURACIÓN")
-	c.round(30, 411, 286, 40, 6, raised, 255)
+	c.heading(31, 401, 13, goldC, "LIGA", 119)
+	c.heading(335, 401, 13, goldC, "OCULTAR", 119)
+	c.heading(492, 401, 13, goldC, "DURACIÓN", 119)
+	c.socket(30, 411, 286, 40)
 	c.text(45, 436, 15, textC, true, s.League, 230, 'l')
 	c.t(286, 437, 18, goldC, true, "›")
 	c.key(334, 415, 139, s.keyName(hotHide))
 	c.button(491, 411, 123, 40, fmt.Sprintf("%d segundos", durations[s.Timer]), false)
-	c.round(30, 473, 584, 78, 9, body, 255)
+	c.rule(30, 462, 584)
 	tint := mintC
 	msg := "Precios listos"
 	if p.Loaded == 0 {
@@ -276,7 +262,7 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		msg = "Atajo ocupado. Revisa Atajos."
 		tint = redC
 	}
-	c.round(50, 495, 9, 9, 5, tint, 255)
+	c.jewel(55, 499, 6, tint)
 	c.t(69, 505, 16, tint, true, msg)
 	detail := "Los precios se consultan por liga, sin clave."
 	if !p.Oldest.IsZero() {
@@ -297,7 +283,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	}
 	c.button(448, 561, 166, 34, "Atajos", false)
 	c.button(448, 602, 166, 34, "Minimizar", true)
-	c.text(homeW/2, 661, 11, dimC, false, "Aplicación independiente, sin afiliación ni respaldo de Grinding Gear Games.", 570, 'c')
+	c.rule(30, 644, 584)
+	c.text(homeW/2, 662, 11, dimC, false, "Aplicación independiente, sin afiliación ni respaldo de Grinding Gear Games.", 570, 'c')
 	return c.m
 }
 
@@ -432,9 +419,10 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 		}
 		return c.m
 	}
-	c.round(px, py, pw, ph, u(10), ink, 246)
+	c.round(px, py, pw, ph, u(3), ink, 246)
+	c.casing(px, py, pw, ph)
 	c.box(px+u(14), py, pw-u(28), u(2), goldC)
-	c.t(px+u(15), py+u(30), u(17), goldC, true, fmt.Sprintf("Ritual   /   %d", len(list)))
+	c.heading(px+u(15), py+u(30), u(17), goldC, fmt.Sprintf("Ritual · %d", len(list)), u(107))
 	c.text(px+pw-u(14), py+u(29), u(12), subC, false, source, pw-u(128), 'r')
 	c.text(px+u(15), py+u(52), u(12), subC, false, s.League+"  ·  Por icono", pw-u(27), 'l')
 	for i, a := range list[:limit] {

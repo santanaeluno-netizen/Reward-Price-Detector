@@ -119,9 +119,10 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 			y = h - ph - pad
 		}
 	}
-	c.round(x, y, pw, ph, u(10), ink, 250)
+	c.round(x, y, pw, ph, u(3), ink, 250)
+	c.casing(x, y, pw, ph)
 	c.box(x+pad, y, pw-2*pad, u(2), goldC)
-	c.t(x+pad, y+u(26), u(14), goldC, true, "Ritual  /  Por nombre")
+	c.heading(x+pad, y+u(26), u(14), goldC, "Ritual · Por nombre", u(167))
 	source := "poe.ninja"
 	if !q.Checked.IsZero() {
 		source += " · " + q.Checked.Local().Format("15:04")
