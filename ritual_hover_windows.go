@@ -11,12 +11,7 @@ import (
 
 func (a *desktop) armTitle(h uintptr, b image.Rectangle) {
 	now := time.Now()
-	q := a.lastBoard
-	if q.window != h || q.bounds != b || !now.Before(q.expires) || !q.grid.valid(b.Dx(), b.Dy()) {
-		a.notice(h, b, "Primero lee el tablero con "+combos[a.cfg.Hot]+" y luego usa "+tipKey+".")
-		return
-	}
-	a.armed = hoverArm{window: h, bounds: b, grid: q.grid, expires: now.Add(pointTimeout)}
+	a.armed = a.cfg.armFor(h, b, a.lastBoard, now)
 	a.notice(h, b, "Señala un objeto y deja el cursor quieto. Ctrl + Alt + X cancela.")
 	a.visible.until = a.armed.expires
 }
@@ -26,6 +21,11 @@ func (a *desktop) pollTitle(active uintptr) {
 	if h != active || h != a.game || gameBounds(h) != b {
 		a.armed = hoverArm{}
 		a.closeOverlay()
+		return
+	}
+	if !start.Before(a.armed.expires) {
+		a.armed = hoverArm{}
+		a.notice(h, b, "Tiempo agotado. Señala el objeto en Ritual y repite "+tipKey+".")
 		return
 	}
 	pos := cursorPos().Sub(b.Min)
@@ -45,6 +45,13 @@ func (a *desktop) pollTitle(active uintptr) {
 	delta := cursorPos().Sub(b.Min).Sub(pos)
 	if delta.X*delta.X+delta.Y*delta.Y > max(16, ir(g.Step*g.Step*.02)) {
 		a.notice(h, b, "El cursor se movió. Repite "+tipKey+".")
+		return
+	}
+	if !g.valid(frame.Width, frame.Height) {
+		g, _ = a.vision.locate(frame)
+	}
+	if !g.valid(frame.Width, frame.Height) || !pos.In(g.box(0, 0, cols, rows)) {
+		a.notice(h, b, "No vi la casilla. Abre Ritual y pulsa "+combos[a.cfg.Hot]+" sin tapar el tablero.")
 		return
 	}
 	if start.After(a.refreshAt) {
@@ -69,6 +76,9 @@ func (a *desktop) receiveTitle(v readReply) {
 		a.st.Message = "Ritual por nombre · " + v.card.item.name
 		a.st.Last = fmt.Sprintf("%s   /   %d ms", now.Format("15:04:05"), now.Sub(v.started).Milliseconds())
 		a.st.Warn = false
+		if a.cfg.learnRitual(v.grid, v.bounds.Dx(), v.bounds.Dy(), 1) {
+			a.save()
+		}
 		a.showOverlay()
 	}
 	a.redraw()

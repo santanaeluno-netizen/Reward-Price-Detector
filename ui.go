@@ -32,13 +32,14 @@ const (
 )
 
 type Settings struct {
-	ExpHot           int
-	ExpArea          expBox
-	League           string
-	Hot              int
-	Timer            int
-	Grid             Grid
-	ScreenW, ScreenH int
+	ExpHot            int
+	ExpArea           expBox
+	League            string
+	Hot               int
+	Timer             int
+	Grid              Grid
+	ScreenW, ScreenH  int
+	GridAuto, ExpAuto bool
 }
 
 var expCombos = []string{"Ctrl + Alt + E", "Ctrl + Alt + F6", "Ctrl + Alt + F7"}
@@ -50,7 +51,7 @@ func fixSettings(v Settings) Settings {
 		v.ExpHot = 0
 	}
 	if v.ExpArea.rect(10000, 10000).Empty() {
-		v.ExpArea = expBox{}
+		v.setExpedition(expBox{}, false)
 	}
 	if len(v.League) > 90 || v.League == "" {
 		v.League = defaultLeague
@@ -62,12 +63,13 @@ func fixSettings(v Settings) Settings {
 		v.Hot = 0
 	}
 	if !v.Grid.valid(v.ScreenW, v.ScreenH) {
-		v.Grid = Grid{}
+		v.setRitual(Grid{}, 0, 0, false)
 	}
 	return v
 }
 
 type Status struct {
+	Unsaved    bool
 	TipPaused  bool
 	ExpPaused  bool
 	NewVersion string
@@ -197,24 +199,28 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 	c.t(607, 42, 22, subC, false, "×")
 	c.box(0, 70, homeW, 1, raised)
 	c.t(30, 111, 25, textC, true, "Recompensas de Path of Exile 2")
-	hint := "Antes del primer escaneo, calibra el área de cada mecánica."
-	hintColor := goldC
-	if s.Grid.Step > 0 && s.ExpArea != (expBox{}) {
-		hint = "Áreas guardadas. Si mueves un panel o cambias la resolución, vuelve a calibrar."
-		hintColor = subC
+	hint := areaHint(s)
+	hintColor := subC
+	if s.Grid.Step == 0 || s.ExpArea == (expBox{}) {
+		hintColor = goldC
+	}
+	if st.Unsaved {
+		hint, hintColor = "No se pudo guardar en disco. Cambios válidos solo en esta sesión.", redC
 	}
 	c.text(30, 137, 14, hintColor, true, hint, 584, 'l')
-	drawMode := func(y int, title, desc, key string, manual, blocked bool) {
+	drawMode := func(y int, title, desc, key string, saved, auto, blocked bool) {
 		c.round(30, y, 584, 103, 10, body, 255)
 		c.t(50, y+31, 17, textC, true, title)
 		c.text(50, y+54, 13, subC, false, desc, 295, 'l')
-		keys := "Ctrl + Alt + 1 y 2"
-		if title == "Expedición" {
-			keys = "Ctrl + Alt + 3 y 4"
-		}
-		area, action, tint := "Sin calibrar  ·  "+keys, "Calibrar", goldC
-		if manual {
-			area, action, tint = "Calibrada  ·  "+keys, "Restablecer", mintC
+		area, action, tint := "Detección automática", "Calibrar", goldC
+		if saved {
+			area, action, tint = "Área guardada manualmente", "Restablecer", mintC
+			if auto {
+				area = "Área guardada automáticamente"
+			}
+			if st.Unsaved {
+				area, tint = "Área en uso", goldC
+			}
 		}
 		if blocked {
 			area = "Atajo ocupado"
@@ -234,8 +240,8 @@ func drawHome(k float64, s Settings, st Status, p Prices) *image.RGBA {
 		c.button(523, y+15, 72, 31, "Cambiar", false)
 		c.button(456, y+58, 139, 31, action, false)
 	}
-	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", combos[s.Hot], s.Grid.Step > 0, st.Paused)
-	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", expCombos[s.ExpHot], s.ExpArea != (expBox{}), st.ExpPaused)
+	drawMode(157, "Ritual", "Tablero por iconos · ficha por nombre en inglés", combos[s.Hot], s.Grid.Step > 0, s.GridAuto, st.Paused)
+	drawMode(270, "Expedición", "Nombre, cantidad y nivel en inglés", expCombos[s.ExpHot], s.ExpArea != (expBox{}), s.ExpAuto, st.ExpPaused)
 	c.t(31, 400, 12, dimC, true, "LIGA")
 	c.t(335, 400, 12, dimC, true, "OCULTAR")
 	c.t(492, 400, 12, dimC, true, "DURACIÓN")
@@ -330,7 +336,7 @@ func drawOverlay(w, h int, g Grid, list []Entry, s Settings, p Prices, info stri
 	u := func(x int) int { return ir(float64(x) * k) }
 	if info != "" || !g.valid(w, h) || len(list) == 0 {
 		if info == "" {
-			info = "Calibra con Ctrl + Alt + 1 y 2 o lee una ficha con Ctrl + Alt + T."
+			info = "Sin iconos claros. Señala un objeto y pulsa Ctrl + Alt + T."
 		}
 		tw := min(w-24, u(650))
 		th := u(84)

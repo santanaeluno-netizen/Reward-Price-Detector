@@ -1,18 +1,14 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-Desde la versión 0.3.0 puedes pulsar **Actualizar app** o **Instalar v0.3.3**. Confirma la instalación y la aplicación se reiniciará con tus ajustes.
+**Actualiza desde la app** con **Actualizar app** o **Instalar v0.3.4**. Se conservan las áreas anteriores.
 
-**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.3/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
+**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.4/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
 
-## Expedición
+## Ritual y Expedición
 
-- Corrige nombres cortados y letras falsas al final de las filas junto al borde del pergamino. Mejora la lectura del texto pequeño y de las filas que muestran el nombre debajo de las runas.
-- Comprueba la cantidad de las pilas y el final del nivel de las gemas. Una lectura dudosa aparece con **?**.
-- Si falta el nivel de la habilidad, el panel lo indica. Las monedas aleatorias y las pilas de Verisium sin cantidad tienen explicaciones propias. **s/d** indica que la recompensa sigue sin precio exacto.
-- [Auditoría y pruebas con 28 paneles públicos](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.3/docs/auditoria-expedicion-0.3.3.md). En esta muestra se leyeron 256 filas en orden. La disponibilidad de precios cambia según la liga y el mercado.
+- **Ctrl + Alt + R** y **Ctrl + Alt + E** guardan el área de cada mecánica al reconocer las primeras recompensas. Puedes alternar entre ambas y reiniciar la aplicación.
+- **Ctrl + Alt + T** lee una ficha en inglés incluso al volver de Expedición. Señala el objeto y deja quieto el puntero medio segundo. Si la ficha tapa el tablero la primera vez, aparta el ratón y pulsa **Ctrl + Alt + R**.
+- Ritual reconoce mejor objetos oscurecidos, armas largas y paneles con un botón inferior distinto. Los iconos ambiguos siguen marcados para revisar.
+- Los atajos para marcar las esquinas siguen disponibles. **Restablecer** pide confirmación y solo afecta al área seleccionada.
 
-**Calibra antes del primer uso.** En Runeshape Combinations, marca el principio de la lista con **Ctrl + Alt + 3** y la esquina inferior derecha con **Ctrl + Alt + 4**. Incluye la última palabra y un margen claro. Aparta el puntero y pulsa **Ctrl + Alt + E**. Repite la lectura al cambiar la lista.
-
-Ritual conserva **Ctrl + Alt + R** para el tablero y **Ctrl + Alt + T** para la ficha. **Ctrl + Alt + X** oculta la lectura.
-
-[Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)
+[Pruebas de esta actualización](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.4/docs/auditoria-ritual-0.3.4.md) · [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#primer-uso) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

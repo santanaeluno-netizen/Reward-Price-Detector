@@ -227,3 +227,18 @@ func (e *Engine) fullTileShape(im Pixels, g Grid, x, y int) Hit {
 	}
 	return Hit{X: x, Y: y, W: 1, H: 1, Name: a.name, Other: b.name, Score: a.s, Gap: a.s - b.s}
 }
+
+// A long, thin weapon can occupy just a couple of visibly bright cells.
+// Require separate full-image and masked rankings on the entire rectangle.
+func (e *Engine) sparseWeapon(im Pixels, g Grid, x, y int, z Size) (Hit, bool) {
+	v := e.compare(im, g, x, y, z)
+	if v.Name == "" || v.Score < .6 || v.Gap < .10 {
+		return Hit{}, false
+	}
+	shape := e.structure(im, g, x, y, z)
+	if shape.Name != v.Name || shape.Score < .9 || shape.Gap < .15 {
+		return Hit{}, false
+	}
+	shape.ByShape = true
+	return shape, accept(shape)
+}

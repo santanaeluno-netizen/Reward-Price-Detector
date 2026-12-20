@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.3.4 · Reward Price Detector
+
+- Guarda la primera lectura válida de cada mecánica. Conserva las dos calibraciones previas, permite reiniciar cada una por separado y avisa si falla el guardado.
+- Ajusta el tablero de Ritual a la captura actual. Revisa el mismo fotograma de Expedición cuando el área guardada deja de mostrar filas.
+- Recupera iconos apagados y armas largas. Admite otra disposición del panel de favores.
+- El atajo de ficha usa el área guardada sin exigir un escaneo reciente. Reintenta registrar el atajo si estaba ocupado y aísla mejor los títulos sobre marcos dorados.
+- [Resultados y límites de las pruebas](docs/auditoria-ritual-0.3.4.md).
+
 ## 0.3.3 · Reward Price Detector
 
 - El lector de Expedición distingue el borde sombreado y la barra de desplazamiento de la última letra del nombre. Recupera filas altas y mejora el texto pequeño.

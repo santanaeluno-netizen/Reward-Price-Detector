@@ -18,10 +18,15 @@ como RewardPriceDetector.exe.anterior al completar una actualización.
 Se comprueba la huella SHA-256 del ZIP publicado, sin firma digital.
 «GitHub» abre las notas. «Actualizar precios» consulta las cotizaciones.
 
-CALIBRA ANTES DEL PRIMER ESCANEO
+DOS ÁREAS INDEPENDIENTES
 
-Pulsa «Calibrar» en la mecánica que vas a usar. Marca las esquinas con el
-cursor dentro del juego, sin hacer clic. Usa la fila superior del teclado.
+La primera lectura correcta de cada mecánica guarda su área. Si ya habías
+marcado las esquinas, se conserva tu ajuste. Puedes alternar entre Ritual y
+Expedición y reiniciar la app. Cuando falle una lectura, despeja el panel y
+repite su atajo. La app conserva las posiciones aunque falle la lectura.
+
+Para ajustar a mano un área desplazada, marca sus dos esquinas en el juego,
+sin hacer clic. Usa los números de la fila superior del teclado.
 
 Expedición     Ctrl + Alt + 3 antes de la primera runa de la primera fila.
                Ctrl + Alt + 4 debajo del último nombre. Incluye el margen
@@ -29,9 +34,9 @@ Expedición     Ctrl + Alt + 3 antes de la primera runa de la primera fila.
 Ritual         Ctrl + Alt + 1 en la esquina superior izquierda del tablero.
                Ctrl + Alt + 2 en la esquina inferior derecha del tablero.
 
-Aparta el cursor y pulsa el atajo de lectura. Si el panel cambia de posición
-o resolución o se cortan los nombres, repite las dos esquinas. El programa
-guarda ambas áreas por separado. «Restablecer» recupera la detección automática.
+Aparta el cursor y pulsa el atajo de lectura. «Restablecer» pide confirmación
+y borra solo el área elegida. Si aparece el aviso de ajustes temporales,
+comprueba los permisos de tu carpeta de configuración.
 
 ATAJOS DE LECTURA
 
@@ -79,16 +84,17 @@ El ajuste de Ritual permanece independiente.
 
 RITUAL CUANDO FALTA UN PRECIO
 
-1. Escanea el tablero con Ctrl + Alt + R. Si reconoce la cuadrícula, puedes
-   leer fichas aunque no haya identificado ningún icono.
-2. Señala el objeto. Cuando veas su ficha en inglés, pulsa Ctrl + Alt + T y
-   mantén quieto el cursor alrededor de medio segundo. También puedes pulsar
-   primero el atajo y señalar el objeto en los 12 segundos siguientes.
-3. Verás la casilla y el nombre con su referencia de poe.ninja. Si el nombre
-   no se puede confirmar, deja la ficha despejada y repite el atajo. «s/d»
-   indica que se leyó el nombre y falta una cotización válida.
-4. Repite Ctrl + Alt + T para cada ficha. Repite el escaneo del tablero si
-   pasan 90 segundos, cambias de ventana o de ofertas o pulsas Ctrl + Alt + X.
+1. Abre los favores y señala la recompensa que falta. Cuando veas su ficha en
+   inglés, pulsa Ctrl + Alt + T y deja el cursor quieto medio segundo.
+2. Si aún no hay área y el recuadro tapa el tablero, aparta el cursor, pulsa
+   Ctrl + Alt + R y vuelve a señalar el objeto.
+3. Verás la casilla y el nombre con su referencia de poe.ninja. «s/d» indica
+   que se leyó el nombre y falta una cotización válida.
+4. Repite Ctrl + Alt + T para otra ficha, incluso si has usado Expedición,
+   has cambiado de ventana o han pasado más de 90 segundos. La espera dura
+   hasta 12 segundos. Para cancelar, pulsa Ctrl + Alt + X.
+5. Si otro programa ocupa Ctrl + Alt + T, libera esa combinación. En el juego,
+   el lector vuelve a intentar registrarla cada dos segundos.
 
 Solo se lee una imagen por pulsación. Durante la espera se comprueba la
 posición del ratón. Dos lecturas locales del mismo título deben coincidir.
@@ -174,7 +180,7 @@ SI EL TABLERO NO COINCIDE
      y pulsa Ctrl + Alt + 2. Usa los números de la fila superior del teclado.
      Incluye solo las 12 columnas y 10 filas, sin marco, título ni botones.
   3. Aparta el cursor y vuelve a pulsar el atajo de lectura. El ajuste se
-     conserva para esa resolución. «Restablecer» vuelve al modo automático.
+     conserva al reiniciar. «Restablecer» permite guardar otra área.
 
 Si la captura sale negra, comprueba que PoE 2 está en ventana sin bordes y sin
 ventanas encima. Si otro programa usa el mismo atajo, pulsa «Cambiar». Prueba

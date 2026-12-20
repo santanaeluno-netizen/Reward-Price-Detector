@@ -48,13 +48,16 @@ func (a *desktop) receiveRead(v readReply) {
 	}
 	if v.err != nil || !v.result.recognized(a.prices) {
 		msg := errNoRows.Error()
+		if a.cfg.ExpArea != (expBox{}) {
+			msg = "Área conservada. Abre la lista en inglés y repite " + expCombos[a.cfg.ExpHot] + "."
+		}
 		if v.err != nil && v.err != errNoRows {
 			msg = "No pude leer el texto. Aparta el cursor y repite la captura."
 		}
 		a.notice(v.game, v.bounds, msg)
 		a.st.Message = "No se pudo leer la lista de Expedición."
 		a.st.Warn = true
-		a.st.Last = "Usa el juego en inglés y calibra con Ctrl + Alt + 3 y 4."
+		a.st.Last = msg
 		a.redraw()
 		return
 	}
@@ -63,6 +66,9 @@ func (a *desktop) receiveRead(v readReply) {
 	a.st.Warn = false
 	a.expStatus(now)
 	a.st.Last = fmt.Sprintf("%s   /   %d × %d   /   %d ms", now.Format("15:04:05"), v.bounds.Dx(), v.bounds.Dy(), time.Since(v.started).Milliseconds())
+	if a.cfg.learnExpedition(v.result, v.bounds.Dx(), v.bounds.Dy()) {
+		a.save()
+	}
 	a.showOverlay()
 	a.redraw()
 }

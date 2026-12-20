@@ -214,7 +214,7 @@ func (im Pixels) titleLines(pos image.Point, step float64) []tipLine {
 	return lines[:end]
 }
 
-func (im Pixels) tipCrop(line tipLine, height int) *image.Gray {
+func (im Pixels) titleCrop(line tipLine, height int, isolate bool) *image.Gray {
 	box := line.box.Inset(-max(1, line.box.Dy()/6))
 	scale := float64(height) / float64(box.Dy())
 	w := ir(float64(box.Dx()) * scale)
@@ -230,6 +230,11 @@ func (im Pixels) tipCrop(line tipLine, height int) *image.Gray {
 			value := (r + g) / 2
 			if line.unique {
 				value = r
+				// The orange unique name can touch similarly bright ornaments.
+				// Suppress the neutral/gold background without editing the OCR text.
+				if isolate {
+					value = min(2*(r-100), 3*(r-g), 2*(r-b))
+				}
 			} else if b > r+25 {
 				value = 0
 			}
@@ -246,18 +251,25 @@ func (r *rowReader) readTitle(ctx context.Context, im Pixels, t tipScan) (tipRes
 			return tipResult{}, ctx.Err()
 		}
 		first := ""
-		for _, height := range []int{42, 56, 66} {
-			s, err := r.recognize(ctx, im.tipCrop(line, height))
+		heights := []int{42, 56, 66}
+		if line.unique && im.titleRule(line.box) {
+			heights = append(heights, 36, 52, 62)
+		}
+		for i, height := range heights {
+			if i == 2 && first == "" {
+				continue
+			}
+			s, err := r.recognize(ctx, im.titleCrop(line, height, i >= 3))
 			if err != nil {
 				return tipResult{}, err
 			}
 			key := titleKey(s)
 			m, ok := t.names[key]
 			if !ok || m.name == "" || m.currency == line.unique {
-				if height == 56 && first == "" {
-					break
-				}
 				continue
+			}
+			if first != "" && first != key {
+				return tipResult{}, errNoTip
 			}
 			if first == key {
 				if result.name != "" && result.name != m.name {

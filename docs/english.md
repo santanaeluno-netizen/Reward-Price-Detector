@@ -4,16 +4,16 @@ Developed by **Santana** for the Path of Exile 2 community. Free, portable and u
 
 1. Download [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/latest/download/RewardPriceDetector-Windows-x64.zip). Extract it and open **RewardPriceDetector.exe**.
 2. Select your league and wait for **Precios listos**. Minimize the app. Use windowed or borderless mode.
-3. **Calibrate each mechanic before the first scan.** Click **Calibrar** for help. In the game, use **Ctrl + Alt + 1** then **Ctrl + Alt + 2** for the upper-left and lower-right corners of the Ritual grid. Use **Ctrl + Alt + 3** then **Ctrl + Alt + 4** for Expedition. Include the first rune, the final row and the light margin after the last letter. Both regions are saved separately. Repeat these shortcuts after moving the panel or changing resolution.
+3. Press **Ctrl + Alt + R** for Ritual or **Ctrl + Alt + E** for Expedition. The first successful scan saves each area separately. Existing manual areas carry over from version 0.3.3. Only mark the corners if alignment needs correction. Use **Ctrl + Alt + 1** and **Ctrl + Alt + 2** for the top left and bottom right of the Ritual grid, or **Ctrl + Alt + 3** and **Ctrl + Alt + 4** for the Expedition list. Include the first rune, final row and light margin after the last letter.
 4. Open Ritual Favours. Move your mouse away from the rewards and press **Ctrl + Alt + R**. Press it again after a reroll.
 5. If possible, scan the board in color before spending Tribute. A second scan of the same board within 90 seconds can use the earlier colors to distinguish some dim Omens. The **~** marker identifies those prices. **Ctrl + Alt + X** clears the overlay and the saved hint.
-6. **Restablecer** restores automatic detection.
+6. **Restablecer** asks for confirmation before clearing the selected area. Your other area stays saved.
 
 ## Check a missing Ritual item
 
-After scanning the grid, hover over a reward to open its English tooltip. Press **Ctrl + Alt + T** and hold the cursor still for about half a second. You can also press the shortcut first and point to the item within 12 seconds. The app reads one screenshot per key press. Two local OCR passes must agree on a catalog name. The selected cell and the item's price appear in place of the full board overlay. This works even when the initial scan found the grid but no items.
+Hover over the reward until its English tooltip opens. Press **Ctrl + Alt + T** and hold the cursor still for about half a second. Two local OCR passes must agree on a catalog name. The app takes one screenshot per key press. If the tooltip blocks the first scan, move the cursor away and press **Ctrl + Alt + R** once to locate the board.
 
-Press **Ctrl + Alt + T** again for another tooltip. Repeat the board scan after 90 seconds, a reroll, a window change or **Ctrl + Alt + X**.
+Press **Ctrl + Alt + T** for each additional item. Saved areas remain available after switching windows, using Expedition or restarting the app. Only the color hint expires after 90 seconds. If another program holds the shortcut, release it. The app retries registration every two seconds while the game is active.
 
 ## Expedition
 

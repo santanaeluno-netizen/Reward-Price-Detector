@@ -27,6 +27,9 @@ El detector de condiciones de carrera requiere un compilador de C compatible. La
 
 Las pruebas externas son opcionales. Nunca incluyas capturas de jugadores, cachés del mercado, datos de cuenta o claves en un commit.
 
+- RPD_ICON_STRESS activa TestCatalogueShadow y RPD_RITUAL_SAMPLES activa TestRitualLayouts y TestTitleScales. Consulta el [conjunto de pruebas de Ritual](auditoria-ritual-0.3.4.md).
+- TestSwitchWithSavedFrames usa RITUAL_COLOR, RITUAL_DIM, RPD_ALLOY_SCREEN, RPD_ORB_SCREEN y RPD_UNIQUE_SCREEN. Se comprueba el comportamiento de las dos áreas sin fotografías en TestLearnOnceInBothOrders y TestLegacyCalibrationAndIndependentResets.
+- TestTitleRegistrationWindows se ejecuta en GitHub Actions para Windows o con RPD_HOTKEY_TEST=1 en un escritorio de prueba aislado. Registra temporalmente Ctrl + Alt + T, provoca un conflicto y comprueba la recuperación. No inyecta pulsaciones.
 - RITUAL_NETWORK=1 habilita TestNetworkOptIn. Consulta las ligas y las 24 categorías de economía de PoE 2 de poe.ninja.
 - RITUAL_VALIDATION apunta a la carpeta catalog de [este conjunto de datos](https://github.com/saxe78/poe2pricer/tree/50bcf453437593559852b8c7d138438cb2745c80/data). TestExternalCrops y TestOmenCatalogue comprueban los resultados por posición y las confusiones en gris.
 - RITUAL_BOARD apunta a guide/ritual.png del mismo conjunto. RITUAL_QA=1 ejecuta además las pruebas de escala y presentación. RITUAL_CATALOG solo se usa para reconstruir firmas.gz con TestBuildFingerprints, apuntando a la carpeta data. Hazlo en una copia aislada y elimina la variable al terminar.

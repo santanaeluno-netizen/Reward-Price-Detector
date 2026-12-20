@@ -9,6 +9,7 @@ import (
 
 const holdTime = 360 * time.Millisecond
 const pointTimeout = 12 * time.Second
+const tipConflict = "Ctrl + Alt + T ocupado. Reintentaré cuando se libere."
 const tipKey = "Ctrl + Alt + T"
 
 // One explicit request authorizes one sample. Waiting checks cursor
@@ -28,6 +29,11 @@ func (h *hoverArm) due(window uintptr, bounds image.Rectangle, pos image.Point, 
 		return false
 	}
 	allowed := h.grid.box(0, 0, cols, rows)
+	// The first request may have no calibration. In this case the board
+	// and hovered cell must both be found in the one requested frame.
+	if h.grid.Step == 0 {
+		allowed = clientRect(h.bounds)
+	}
 	if !pos.In(allowed) {
 		h.since = time.Time{}
 		return false
@@ -132,4 +138,14 @@ func drawNamed(w, h int, g Grid, s Settings, p Prices, card tipCard, now time.Ti
 	c.text(x+pad, y+u(126), u(12), subC, false, s.League, pw-2*pad, 'l')
 	c.text(x+pad, y+u(148), u(12), textC, false, fmt.Sprintf("%s   Otra ficha    ·    Ctrl + Alt + X   Ocultar", tipKey), pw-2*pad, 'l')
 	return c.m
+}
+
+// The recent board is only a shortcut to exact coordinates, not a
+// prerequisite. Never transfer the old window's hits, prices or colours.
+func (s Settings) armFor(window uintptr, b image.Rectangle, recent hoverArm, now time.Time) hoverArm {
+	g := s.ritualHint(b.Dx(), b.Dy())
+	if recent.window == window && recent.bounds == b && now.Before(recent.expires) && recent.grid.valid(b.Dx(), b.Dy()) {
+		g = recent.grid
+	}
+	return hoverArm{window: window, bounds: b, grid: g, expires: now.Add(pointTimeout)}
 }

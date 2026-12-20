@@ -117,12 +117,20 @@ func (e *Engine) locate(im Pixels) (Grid, float64) {
 // the decoration just below the corresponding 12 by 10 board. Never accept
 // a bare inventory grid or use a second screen capture.
 func (e *Engine) fromLines(im Pixels) (Grid, float64) {
+	if g, d := e.lineBand(im, .35, .255); d > 0 {
+		return g, d
+	}
+	// A tooltip in the middle can cover all the lines in the first band.
+	// Inspect the bottom rows of the same frame, with the same badge check.
+	return e.lineBand(im, .58, .14)
+}
+func (e *Engine) lineBand(im Pixels, top, span float64) (Grid, float64) {
 	if im.Width < 400 || im.Height < 400 {
 		return Grid{}, 0
 	}
 	h, w := float64(im.Height), float64(im.Width)
 	unit := 70.18 * h / 1440
-	profile := im.dividers(true, 0, w, .35*h, .255*h, unit)
+	profile := im.dividers(true, 0, w, top*h, span*h, unit)
 	var peaks []int
 	for i := 1; i+1 < len(profile); i++ {
 		if profile[i] > 6 && profile[i] > profile[i-1] && profile[i] >= profile[i+1] {
@@ -194,7 +202,7 @@ func (e *Engine) fromLines(im Pixels) (Grid, float64) {
 			}
 			// An approximate two-axis match is only a proposal. Compare the
 			// actual badge to rule out partial windows and inventory slots.
-			if a := e.checkBadge(im, g); a >= .69 && a > confidence {
+			if a := max(e.checkBadge(im, g), im.favoursFrame(g)); a >= .69 && a > confidence {
 				confidence, best = a, g
 			}
 			y += max(1, ir(c.step*.07))
@@ -205,7 +213,7 @@ func (e *Engine) fromLines(im Pixels) (Grid, float64) {
 	}
 	if confidence >= .69 {
 		if g, d := fitGrid(im, best); d > 0 {
-			if a := e.checkBadge(im, g); a >= .69 {
+			if a := max(e.checkBadge(im, g), im.favoursFrame(g)); a >= .69 {
 				return g, a
 			}
 		}

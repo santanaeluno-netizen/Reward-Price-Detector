@@ -17,8 +17,12 @@
 1. Descarga **RewardPriceDetector-Windows-x64.zip** desde la última versión. Extrae la carpeta completa y ejecuta **RewardPriceDetector.exe**. El ejecutable es portátil y se distribuye sin firma digital.
 2. Verifica la liga, espera a que aparezca «Precios listos» y minimiza la ventana.
 3. Juega en ventana o sin bordes. Abre el panel de recompensas y aparta el cursor. Mantén el juego en primer plano.
-4. **Calibra el área antes del primer escaneo de cada mecánica.** Pulsa «Calibrar» para ver las instrucciones. Si cambias el tamaño del juego, mueves el panel o se cortan los nombres, vuelve a marcar las dos esquinas. Los ajustes de cada mecánica se guardan por separado.
-5. Aparta el cursor y usa el atajo que corresponda. Puedes seguir usando la detección automática sin guardar un área.
+4. **Pulsa Ctrl + Alt + R para Ritual o Ctrl + Alt + E para Expedición.** El primer reconocimiento correcto guarda cada área por separado. Si actualizas desde 0.3.3, se conservan las áreas que ya marcaste.
+5. Cambia de mecánica con su atajo. Si una lectura falla, comprueba que el panel esté visible y vuelve a pulsar el atajo. La app conserva las dos áreas al cerrar, cambiar de ventana o usar la otra mecánica.
+
+### Ajuste manual opcional
+
+Si los bordes quedan desplazados, marca las esquinas de la mecánica afectada una sola vez. Puedes hacerlo directamente en el juego.
 
 | Área | Esquina superior izquierda | Esquina inferior derecha |
 |---|---|---|
@@ -38,11 +42,13 @@ Repite la lectura cuando cambien las recompensas. Puedes cambiar los atajos del 
 
 ## Ritual cuando falta una etiqueta
 
-1. Abre los favores de Ritual y pulsa **Ctrl + Alt + R** con el cursor fuera del tablero. Basta con que se detecte la cuadrícula, incluso si no aparece ningún precio.
-2. Señala la recompensa que falta. Cuando se abra su ficha en inglés, pulsa **Ctrl + Alt + T** y mantén quieto el ratón alrededor de medio segundo. También puedes pulsar el atajo primero y señalar el objeto en los 12 segundos siguientes.
-3. Verás la casilla señalada y una tarjeta con el nombre y la referencia de poe.ninja. Para revisar otra recompensa, repite **Ctrl + Alt + T** sobre ella. Para volver a ver el conjunto, repite el atajo del tablero.
+1. Abre los favores de Ritual y señala la recompensa que falta. Cuando aparezca su ficha en inglés, pulsa **Ctrl + Alt + T** y mantén quieto el ratón alrededor de medio segundo.
+2. Verás la casilla señalada y una tarjeta con el nombre y la referencia de poe.ninja. Repite **Ctrl + Alt + T** sobre otra recompensa o **Ctrl + Alt + R** para volver al tablero.
+3. Si aún no hay un área guardada y la ficha tapa el tablero, aparta el puntero y pulsa **Ctrl + Alt + R** una vez. Si hace falta, marca las esquinas con **Ctrl + Alt + 1** y **Ctrl + Alt + 2**.
 
-La app procesa una sola captura por pulsación, de acuerdo con las [reglas de GGG para overlays](https://www.pathofexile.com/developer/docs#policy). Mientras esperas, solo comprueba la posición del cursor y la ventana activa. Si pasan 90 segundos desde el escaneo, cambias de ventana, usas **Ctrl + Alt + X** o cambias las ofertas, vuelve a escanear el tablero.
+**Ctrl + Alt + T** funciona también al volver de Expedición, al cambiar de ventana y al reiniciar. Los 90 segundos solo limitan la ayuda de color. Si otro programa ocupa el atajo, el lector reintenta registrarlo cada dos segundos mientras el juego esté en primer plano.
+
+La app procesa una captura por pulsación. Durante la espera de hasta 12 segundos comprueba la posición del cursor y la ventana activa. **Ctrl + Alt + X** cancela la espera.
 
 El lector coteja el encabezado de la ficha con nombres en inglés de únicos, Omens y otros objetos de intercambio disponibles en el catálogo. Dos lecturas del mismo fotograma deben coincidir. Si no consigue confirmar un nombre, pide otra lectura. Si falta cotización, muestra **s/d**. El precio se refiere al nombre y la liga, sin valorar modificadores individuales.
 
@@ -92,6 +98,7 @@ Cada pulsación del atajo procesa una sola captura en memoria. Los píxeles se d
 
 ## Proyecto
 
+- [Pruebas de Ritual, lectura por nombre y calibración](docs/auditoria-ritual-0.3.4.md)
 - [Cómo compilar, probar y publicar una versión](docs/desarrollo.md)
 - [Historial de cambios](CHANGELOG.md)
 - [Créditos y avisos de terceros](AVISOS.txt)

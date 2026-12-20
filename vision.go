@@ -141,9 +141,20 @@ type choice struct {
 
 func (im Pixels) lit(b image.Rectangle) bool {
 	count, blue := 0, 0
+	low, high, detail := 255, 0, 0
 	for y := 1; y < 12; y++ {
 		for x := 1; x < 12; x++ {
 			r, g, v := im.rgb(b.Min.X+x*b.Dx()/12, b.Min.Y+y*b.Dy()/12)
+			// Desaturated offerings can have almost no navy background
+			// and never reach the normal brightness cutoff. Look for
+			// interior detail, excluding borders and the stack numeral.
+			if x >= 2 && x <= 10 && y >= 2 && y <= 10 && (x >= 5 || y >= 5) {
+				l := (r*77 + g*150 + v*29) >> 8
+				low, high = min(low, l), max(high, l)
+				if l >= 29 {
+					detail++
+				}
+			}
 			if max(r, g, v) > 64 {
 				count++
 			}
@@ -152,7 +163,7 @@ func (im Pixels) lit(b image.Rectangle) bool {
 			}
 		}
 	}
-	return count >= 4 || blue >= 26
+	return count >= 4 || blue >= 26 || detail >= 5 && high-low >= 22
 }
 func (im Pixels) seal(b image.Rectangle, right bool) bool {
 	n := 0
@@ -264,6 +275,11 @@ func (e *Engine) detect(im Pixels, g Grid) []Hit {
 					}
 				}
 				if count*3 < z.H*z.W {
+					if count > 0 && z.H == 4 {
+						if v, ok := e.sparseWeapon(im, g, x, y, z); ok {
+							out = append(out, v)
+						}
+					}
 					continue
 				}
 				v := e.refine(im, g, e.compare(im, g, x, y, z), count)

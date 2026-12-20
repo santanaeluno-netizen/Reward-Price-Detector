@@ -172,6 +172,10 @@ func (e *localReader) scan(job readRequest) (res expeditionResult, err error) {
 		return res, job.ctx.Err()
 	}
 	list := job.im.expedition(job.area)
+	retried := len(list.bands) == 0
+	if retried {
+		list = job.im.expeditionFallback(job.area, list)
+	}
 	if len(list.bands) == 0 {
 		return res, errNoRows
 	}
@@ -183,6 +187,11 @@ func (e *localReader) scan(job readRequest) (res expeditionResult, err error) {
 		}
 	}
 	res, err = e.r.inspect(job.ctx, job.im, list)
+	if !retried && err == nil && !res.recognized(Prices{}) && job.ctx.Err() == nil {
+		if other := job.im.expeditionFallback(job.area, list); len(other.bands) > 0 {
+			res, err = e.r.inspect(job.ctx, job.im, other)
+		}
+	}
 	if err != nil && job.ctx.Err() == nil {
 		e.reset()
 	}

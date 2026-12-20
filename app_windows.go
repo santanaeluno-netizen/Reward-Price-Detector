@@ -41,6 +41,7 @@ type pricesDone struct {
 	prices Prices
 }
 type desktop struct {
+	tipRetry                time.Time
 	armed                   hoverArm
 	lastBoard               hoverArm
 	jobs                    chan readRequest
@@ -78,11 +79,18 @@ type desktop struct {
 var app desktop
 var defaultProc = user.NewProc("DefWindowProcW")
 
-func (a *desktop) save() {
-	if putFile(a.path, a.cfg) != nil {
+func (a *desktop) save() bool {
+	a.st.Unsaved = putFile(a.path, a.cfg) != nil
+	if a.st.Unsaved {
 		a.st.Message = "No se pudo guardar la configuración."
 		a.st.Warn = true
+		a.st.Last = "Los ajustes solo estarán disponibles durante esta sesión."
+		return false
 	}
+	if a.st.Message == "No se pudo guardar la configuración." {
+		a.st.Message, a.st.Last, a.st.Warn = "", "", false
+	}
+	return true
 }
 func (a *desktop) redraw() {
 	if a.painting {
@@ -195,6 +203,14 @@ func (a *desktop) received(v pricesDone) {
 		a.showOverlay()
 	}
 }
+func (a *desktop) bind(id, key uintptr) bool {
+	ok, _, _ := user.NewProc("RegisterHotKey").Call(a.main, id, 0x4003, key)
+	return ok != 0
+}
+func (a *desktop) bindTitle(now time.Time) {
+	a.st.TipPaused = !a.bind(hotTitle, 'T')
+	a.tipRetry = now.Add(2 * time.Second)
+}
 func (a *desktop) hotkeys(enable bool) {
 	if a.registered {
 		for i := hotScan; i <= hotTitle; i++ {
@@ -205,17 +221,14 @@ func (a *desktop) hotkeys(enable bool) {
 	if !enable {
 		return
 	}
+	bind := a.bind
 	keys := [...]uintptr{0x52, 0x77, 0x78}
-	bind := func(id, key uintptr) bool {
-		ok, _, _ := user.NewProc("RegisterHotKey").Call(a.main, id, 0x4003, key)
-		return ok != 0
-	}
 	a.registered = true
 	a.st.Paused = !bind(hotScan, keys[a.cfg.Hot])
 	hide, first, second := bind(hotHide, 'X'), bind(hotBegin, '1'), bind(hotEnd, '2')
 	ekeys := [...]uintptr{'E', 0x75, 0x76}
 	a.st.ExpPaused = !bind(hotExp, ekeys[a.cfg.ExpHot])
-	a.st.TipPaused = !bind(hotTitle, 'T')
+	a.bindTitle(time.Now())
 	third, fourth := bind(hotExpBegin, '3'), bind(hotExpEnd, '4')
 	if !hide || !first || !second || !third || !fourth {
 		a.st.Message = "Otro programa usa un atajo secundario."
@@ -255,6 +268,15 @@ func (a *desktop) tick() {
 		a.cancelRead()
 		a.closeOverlay()
 	}
+	if active != 0 && active == a.game && a.registered && a.st.TipPaused && !time.Now().Before(a.tipRetry) {
+		a.bindTitle(time.Now())
+		if !a.st.TipPaused {
+			if a.visible.note == tipConflict {
+				a.closeOverlay()
+			}
+			a.redraw()
+		}
+	}
 	if a.watch != active {
 		a.lastBoard = hoverArm{}
 		a.calWindow = 0
@@ -268,7 +290,7 @@ func (a *desktop) tick() {
 			if a.st.Paused || a.st.ExpPaused {
 				a.notice(active, gameBounds(active), "Atajo ocupado. Pulsa Cambiar en "+projectName+".")
 			} else if a.st.TipPaused {
-				a.notice(active, gameBounds(active), "Otro programa usa Ctrl + Alt + T. Libera el atajo para leer fichas.")
+				a.notice(active, gameBounds(active), tipConflict)
 			}
 		}
 	}
@@ -279,6 +301,14 @@ func (a *desktop) tick() {
 		a.refresh()
 	}
 }
+func (a *desktop) savedCorners(h uintptr, b image.Rectangle, mode, shortcut string) {
+	if a.save() {
+		a.notice(h, b, mode+" · Área guardada. Aparta el cursor y pulsa "+shortcut+".")
+	} else {
+		a.notice(h, b, "No se pudo guardar el área en disco. Se usará durante esta sesión.")
+	}
+}
+
 func (a *desktop) hot(id int) {
 	a.cancelRead()
 	if id != hotTitle {
@@ -320,10 +350,9 @@ func (a *desktop) hot(id int) {
 				a.notice(h, b, "Área no válida. Incluye las runas y los nombres de la lista.")
 				return
 			}
-			a.cfg.ExpArea = area
+			a.cfg.setExpedition(area, false)
 			a.calWindow = 0
-			a.save()
-			a.notice(h, b, "Expedición calibrada. Aparta el cursor y pulsa "+expCombos[a.cfg.ExpHot]+".")
+			a.savedCorners(h, b, "Expedición", expCombos[a.cfg.ExpHot])
 			a.redraw()
 		}
 		return
@@ -344,12 +373,9 @@ func (a *desktop) hot(id int) {
 				a.notice(h, b, err.Error())
 				return
 			}
-			a.cfg.Grid = g
-			a.cfg.ScreenW = b.Dx()
-			a.cfg.ScreenH = b.Dy()
-			a.save()
+			a.cfg.setRitual(g, b.Dx(), b.Dy(), false)
 			a.calWindow = 0
-			a.notice(h, b, "Ritual calibrado. Aparta el cursor y pulsa "+combos[a.cfg.Hot]+".")
+			a.savedCorners(h, b, "Ritual", combos[a.cfg.Hot])
 			a.redraw()
 		}
 		return
@@ -377,16 +403,16 @@ func (a *desktop) hot(id int) {
 		a.startExp(h, b, snap, start)
 		return
 	}
-	grid := a.cfg.Grid
-	manual := grid.Step > 0 && a.cfg.ScreenW == b.Dx() && a.cfg.ScreenH == b.Dy()
-	if !manual {
-		grid, _ = a.vision.locate(snap)
-	}
+	grid := a.vision.ritualGrid(snap, a.cfg.ritualHint(b.Dx(), b.Dy()))
 	if !grid.valid(b.Dx(), b.Dy()) {
 		a.previous = boardContext{}
-		a.notice(h, b, "No vi el tablero. Abre Ritual o marca las esquinas con Ctrl + Alt + 1 y 2.")
+		msg := "Abre Ritual y repite la lectura. Puedes marcar el tablero con Ctrl + Alt + 1 y 2."
+		if a.cfg.Grid.Step > 0 {
+			msg = "Área conservada. Abre Ritual y repite " + combos[a.cfg.Hot] + " sin tapar el tablero."
+		}
+		a.notice(h, b, msg)
 		a.st.Message = "No se detectó el tablero de Ritual."
-		a.st.Last = "Pulsa Calibrar para ver cómo marcar las esquinas."
+		a.st.Last = msg
 		a.st.Warn = true
 		a.redraw()
 		return
@@ -410,8 +436,17 @@ func (a *desktop) hot(id int) {
 	}
 	a.st.Message = fmt.Sprintf("Última lectura · %d identificados · %d por revisar", recognized, review)
 	a.st.Last = fmt.Sprintf("%s   /   %d × %d   /   %d ms", time.Now().Format("15:04:05"), b.Dx(), b.Dy(), time.Since(start).Milliseconds())
+	if a.cfg.learnRitual(grid, b.Dx(), b.Dy(), recognized) {
+		a.save()
+	}
 	a.showOverlay()
 	a.redraw()
+}
+func (a *desktop) confirmReset(mode string) bool {
+	prompt := windows.StringToUTF16Ptr("¿Borrar solo el área de " + mode + "? La siguiente lectura correcta guardará la nueva posición.")
+	title := windows.StringToUTF16Ptr("Restablecer área")
+	answer, _, _ := user.NewProc("MessageBoxW").Call(a.main, uintptr(unsafe.Pointer(prompt)), uintptr(unsafe.Pointer(title)), 0x4|0x20|0x100)
+	return answer == 6
 }
 func (a *desktop) click(x, y int) {
 	in := func(i, j, w, h int) bool { return x >= i && x < i+w && y >= j && y < j+h }
@@ -435,9 +470,12 @@ func (a *desktop) click(x, y int) {
 		a.st.ExpPaused = false
 	case in(456, 328, 139, 31):
 		if a.cfg.ExpArea != (expBox{}) {
-			a.cfg.ExpArea = expBox{}
+			if !a.confirmReset("Expedición") {
+				return
+			}
+			a.cfg.setExpedition(expBox{}, false)
 		} else {
-			alert("Antes de escanear, calibra Expedición con la lista abierta en inglés.\n\n1. Coloca el cursor justo antes de la primera runa, en la esquina superior izquierda de la primera fila, y pulsa Ctrl + Alt + 3.\n\n2. Marca el borde inferior derecho de la última fila con Ctrl + Alt + 4. Incluye todas las letras y el margen claro a la derecha.\n\nDeja fuera el título y el marco. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
+			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre la lista en inglés.\n\n1. Coloca el cursor justo antes de la primera runa, en la esquina superior izquierda de la primera fila, y pulsa Ctrl + Alt + 3.\n\n2. Marca el borde inferior derecho de la última fila con Ctrl + Alt + 4. Incluye todas las letras y el margen claro a la derecha.\n\nDeja fuera el título y el marco. Aparta el cursor y pulsa " + expCombos[a.cfg.ExpHot] + ". Usa Restablecer para volver al modo automático.")
 			return
 		}
 	case in(364, 172, 231, 31):
@@ -465,11 +503,14 @@ func (a *desktop) click(x, y int) {
 		a.refresh()
 	case in(456, 215, 139, 31):
 		if a.cfg.Grid.Step > 0 {
-			a.cfg.Grid = Grid{}
-			a.cfg.ScreenH = 0
-			a.cfg.ScreenW = 0
+			if !a.confirmReset("Ritual") {
+				return
+			}
+			a.cfg.setRitual(Grid{}, 0, 0, false)
+			a.lastBoard = hoverArm{}
+			a.previous = boardContext{}
 		} else {
-			alert("Antes de escanear, calibra el tablero de favores de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
+			alert("La primera lectura correcta guarda el área. Para ajustarla a mano abre el tablero de Ritual.\n\n1. Pon el cursor en la esquina superior izquierda de la primera casilla y pulsa Ctrl + Alt + 1.\n\n2. Ponlo en la esquina inferior derecha de la última casilla y pulsa Ctrl + Alt + 2.\n\nIncluye solo las 12 columnas y 10 filas. Retira el cursor y pulsa " + combos[a.cfg.Hot] + ". Para volver al modo automático, usa Restablecer.")
 			return
 		}
 	case in(439, 491, 155, 41):
