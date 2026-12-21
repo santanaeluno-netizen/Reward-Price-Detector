@@ -1,13 +1,13 @@
 **by Exile Forge** · Desarrollador **Santana**
 
-## Nueva interfaz para Ritual y Expedición
+## Expedición · Recompensas junto al último símbolo
 
-Cada mecánica tiene una ilustración propia. La ventana principal y el editor de atajos comparten la estética de una forja. En el juego, los paneles mantienen su posición y su tamaño para dejar las recompensas a la vista.
+Se corrige un fallo que podía dejar fuera de la lista algunas recompensas largas. Si el último símbolo queda muy cerca de la cantidad, el lector identifica el borde del recuadro para separar ambos. En el caso de las cuatro runas de Thane, ahora también se reconocen Wildness y Summer.
 
-Este cambio es visual. Se conservan las teclas personalizadas, las dos calibraciones, la liga y la duración. Se mantienen la detección y las consultas de precios de la versión 0.3.5.
+Se conservan las dos calibraciones, los atajos y la liga. Los precios siguen siendo referencias de poe.ninja por liga. Si una recompensa no tiene cotización exacta, se indica en la fila correspondiente.
 
-**Si ya usas la aplicación**, pulsa **Actualizar app** o **Instalar v0.3.6** y confirma la instalación.
+**Si ya usas la aplicación**, pulsa **Actualizar app** o **Instalar v0.3.7** y confirma la instalación.
 
-**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.6/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
+**Primera instalación** · [RewardPriceDetector-Windows-x64.zip](https://github.com/santanaeluno-netizen/Reward-Price-Detector/releases/download/v0.3.7/RewardPriceDetector-Windows-x64.zip). Extrae la carpeta y abre **RewardPriceDetector.exe**. El ejecutable se distribuye sin firma digital. El ZIP con el nombre anterior contiene la misma aplicación.
 
-[Ver la ventana](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.6/docs/ventana.png) · [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#personalizar-los-atajos) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)
+[Ver la ventana](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/v0.3.7/docs/ventana.png) · [Guía de uso](https://github.com/santanaeluno-netizen/Reward-Price-Detector#personalizar-los-atajos) · [English instructions](https://github.com/santanaeluno-netizen/Reward-Price-Detector/blob/main/docs/english.md)

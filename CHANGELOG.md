@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.3.7 · Reward Price Detector
+
+- Expedición identifica el borde del último símbolo cuando queda muy cerca de la cantidad de una recompensa. Corrige filas omitidas, entre ellas las runas Wildness y Summer.
+- Mantiene la comprobación del nombre completo y la cantidad antes de asignar un precio de poe.ninja. Conserva las calibraciones y los atajos.
+- Añade pruebas de separación a cuatro escalas y comprobaciones contra recortes de dígitos y palabras.
+
 ## 0.3.6 · Reward Price Detector
 
 - Estrena ilustraciones para Ritual y Expedición, títulos en Cinzel y marcos de bronce. El arte se incluye en el ejecutable.

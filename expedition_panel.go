@@ -117,6 +117,31 @@ func (im Pixels) background(r image.Rectangle) int {
 	}
 	return 0
 }
+
+// The last rune can be closer to the quantity than two words are to
+// each other. Its frame runs above and below the lettering, with a strip
+// of blank parchment on the right. Require both ends of that border so
+// an ordinary word space or the stroke of a digit cannot split the label.
+func (im Pixels) runeTileEdge(x, center, radius, inset, paper int) bool {
+	if center-radius < 0 || center+radius >= im.Height || x+inset >= im.Width {
+		return false
+	}
+	for _, direction := range [...]int{-1, 1} {
+		hits := 0
+		for dy := 1; dy <= radius; dy++ {
+			y := center + direction*dy
+			dark, light := im.grey(x, y), im.grey(x+inset, y)
+			if dark*100 < paper*74 && light*100 >= paper*80 && (light-dark)*5 >= paper {
+				hits++
+			}
+		}
+		if hits*5 < radius*4 {
+			return false
+		}
+	}
+	return true
+}
+
 func (im Pixels) findBands(b image.Rectangle) []expBand {
 	if b.Dx() < 155 || b.Dy() < 26 || !b.In(image.Rect(0, 0, im.Width, im.Height)) {
 		return nil
@@ -157,10 +182,14 @@ func (im Pixels) findBands(b image.Rectangle) []expBand {
 		}
 		center := b.Min.Y + (start+stop)/2
 		paper := im.background(image.Rect(left, center-px(11), right, center+px(11)))
-		// Walk backwards over the text. A gap larger than an inter-word space
-		// separates it from the rune tiles, regardless of how many are present.
+		// Walk backwards to a wide gap or a verified rune frame.
 		end, first, blank := 0, 0, 0
+		shortGap, radius := max(4, px(5)), max(7, px(14))
 		for x := b.Max.X - px(10); x > b.Min.X+px(4); x-- {
+			if blank >= shortGap && im.grey(x, center)*100 < paper*74 &&
+				im.runeTileEdge(x, center, radius, shortGap/2, paper) {
+				break
+			}
 			n := 0
 			for yy := center - px(10); yy <= center+px(10); yy++ {
 				if im.grey(x, yy)*100 < paper*47 {
